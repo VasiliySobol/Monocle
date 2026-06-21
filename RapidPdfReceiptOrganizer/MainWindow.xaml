@@ -69,6 +69,7 @@
         <!-- ============ Secondary (browse) button ============ -->
         <Style x:Key="GhostButton" TargetType="Button">
             <Setter Property="Height" Value="38"/>
+            <Setter Property="Width" Value="100"/>
             <Setter Property="Padding" Value="16,0,16,0"/>
             <Setter Property="Margin" Value="8,0,0,0"/>
             <Setter Property="FontSize" Value="13"/>
