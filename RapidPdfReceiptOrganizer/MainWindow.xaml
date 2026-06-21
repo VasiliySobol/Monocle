@@ -205,9 +205,9 @@
 
         <!-- ===== Header ===== -->
         <StackPanel Grid.Row="0" Margin="0,0,0,18">
-            <TextBlock Text="PDF Renamer" FontSize="22" FontWeight="Bold"
+            <TextBlock Text="Rapid PDF Receipt Organizer" FontSize="22" FontWeight="Bold"
                        Foreground="{StaticResource Ink}"/>
-            <TextBlock Text="Rename PDF files from a ZIP archive or a direct selection."
+            <TextBlock Text="Rename bank receipt PDF files from a ZIP archive or individual file selection"
                        FontSize="13" Foreground="{StaticResource Muted}" Margin="0,2,0,0"/>
         </StackPanel>
 
