@@ -229,7 +229,9 @@
                          Grid.Column="0"
                          Style="{StaticResource Input}"
                          Text="{Binding InputPath, UpdateSourceTrigger=PropertyChanged}"/>
-                <Button x:Name="BrowseInputPathButton" Grid.Column="1" Content="Browse…"
+                <Button x:Name="BrowseInputPathButton"
+                        Grid.Column="1"
+                        Content="Browse…"
                         Style="{StaticResource GhostButton}"
                         Command="{Binding BrowseInputCommand}"/>
             </Grid>
