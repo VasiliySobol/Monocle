@@ -225,7 +225,7 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <TextBox x:Name="InputPathBox" 
+                <TextBox x:Name="InputPathTextBox" 
                          Grid.Column="0"
                          Style="{StaticResource Input}"
                          Text="{Binding InputPath, UpdateSourceTrigger=PropertyChanged}"/>
