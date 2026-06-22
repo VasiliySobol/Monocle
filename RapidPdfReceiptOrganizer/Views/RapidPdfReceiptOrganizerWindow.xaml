@@ -225,9 +225,13 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <TextBox x:Name="InputPathBox" Grid.Column="0" Style="{StaticResource Input}"/>
+                <TextBox x:Name="InputPathBox" 
+                         Grid.Column="0"
+                         Style="{StaticResource Input}"
+                         Text="{Binding InputPath, UpdateSourceTrigger=PropertyChanged}"/>
                 <Button x:Name="BrowseInputButton" Grid.Column="1" Content="Browse…"
-                        Style="{StaticResource GhostButton}"/>
+                        Style="{StaticResource GhostButton}"
+                        Command="{Binding BrowseInputCommand}"/>
             </Grid>
         </StackPanel>
 
