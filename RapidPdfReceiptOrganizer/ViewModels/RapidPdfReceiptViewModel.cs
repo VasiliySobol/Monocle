@@ -1,12 +1,55 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Windows.Input;
+using Microsoft.Win32;
+using RapidPdfReceiptOrganizer.Commands;
 
 namespace RapidPdfReceiptOrganizer.ViewModels;
 
 public class RapidPdfReceiptViewModel : INotifyPropertyChanged
 {
+    #region Fields
+    private string _inputPath = string.Empty;
+    #endregion
+
+    #region Events
     public event PropertyChangedEventHandler? PropertyChanged;
+    #endregion
+
+    #region Properties
+    public string InputPath
+    {
+        get => _inputPath;
+        set { _inputPath = value; OnPropertyChanged(); }
+    }
+    #endregion
+
+    #region Commands
+    public ICommand BrowseInputCommand { get; }
+    #endregion
+
+    #region Constructors
+    public RapidPdfReceiptViewModel()
+    {
+        BrowseInputCommand = new BrowseCommand(BrowseInput);
+    }
+    #endregion
+
+    #region Methods
+    private void BrowseInput()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Title = "Select ZIP archive or PDF files",
+            Filter = "Supported files (*.zip;*.pdf)|*.zip;*.pdf|ZIP archives (*.zip)|*.zip|PDF files (*.pdf)|*.pdf",
+            Multiselect = true
+        };
+
+        if (dialog.ShowDialog() == true)
+            InputPath = dialog.FileName;
+    }
 
     protected void OnPropertyChanged([CallerMemberName] string? name = null)
         => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    #endregion
 }
