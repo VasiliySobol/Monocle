@@ -2,9 +2,9 @@ using System.Windows;
 
 namespace RapidPdfReceiptOrganizer.Views;
 
-public partial class MainWindow : Window
+public partial class RapidPdfReceiptOrganizerWindow : Window
 {
-    public MainWindow()
+    public RapidPdfReceiptOrganizerWindow()
     {
         InitializeComponent();
     }
