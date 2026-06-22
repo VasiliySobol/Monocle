@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:RapidPdfReceiptOrganizer.Views"
+        xmlns:vm="clr-namespace:RapidPdfReceiptOrganizer.ViewModels"
         mc:Ignorable="d"
         Title="Rapid PDF Receipt Organizer"
         Height="760" Width="640"
@@ -11,6 +12,10 @@
         WindowStartupLocation="CenterScreen"
         Background="#F4F5F7"
         FontFamily="Segoe UI">
+
+    <Window.DataContext>
+        <vm:RapidPdfReceiptViewModel/>
+    </Window.DataContext>
 
     <Window.Resources>
 
