@@ -7,8 +7,8 @@
         xmlns:vm="clr-namespace:RapidPdfReceiptOrganizer.ViewModels"
         mc:Ignorable="d"
         Title="Rapid PDF Receipt Organizer"
-        Height="760" Width="640"
-        MinHeight="640" MinWidth="540"
+        Height="880" Width="640"
+        MinHeight="880" MinWidth="540"
         WindowStartupLocation="CenterScreen"
         Background="#F4F5F7"
         FontFamily="Segoe UI">
@@ -341,8 +341,10 @@
             <CheckBox x:Name="CreateSubfolderCheck" Style="{StaticResource Check}"
                       Content="Create a separate subfolder inside the output directory"/>
 
-            <Button x:Name="StartButton" Content="Start renaming"
-                    Style="{StaticResource PrimaryButton}" Margin="0,6,0,0"/>
+            <Button x:Name="StartButton"
+                    Content="Start renaming"
+                    Style="{StaticResource PrimaryButton}"
+                    Margin="0,6,0,0"/>
         </StackPanel>
 
     </Grid>
