@@ -277,11 +277,11 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <TextBox x:Name="OutputPathBox"
+                <TextBox x:Name="OutputPathTextBox"
                          Grid.Column="0"
                          Style="{StaticResource Input}"
                          Text="{Binding OutputPath, UpdateSourceTrigger=PropertyChanged}"/>
-                <Button x:Name="BrowseOutputButton"
+                <Button x:Name="BrowseOutputPathButton"
                         Grid.Column="1"
                         Content="Browse..."
                         Style="{StaticResource GhostButton}"
