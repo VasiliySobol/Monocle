@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using System.Windows;
 using System.Windows.Input;
 using Microsoft.Win32;
 using RapidPdfReceiptOrganizer.Commands;
@@ -26,12 +27,14 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
 
     #region Commands
     public ICommand BrowseInputCommand { get; }
+    public ICommand ExitCommand { get; }
     #endregion
 
     #region Constructors
     public RapidPdfReceiptViewModel()
     {
         BrowseInputCommand = new BrowseCommand(BrowseInput);
+        ExitCommand = new ExitCommand(Exit);
     }
     #endregion
 
@@ -54,6 +57,11 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
     protected void OnPropertyChanged([CallerMemberName] string? name = null)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    }
+
+    private void Exit()
+    {
+        Application.Current.Shutdown();
     }
     #endregion
 }

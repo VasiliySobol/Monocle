@@ -202,7 +202,7 @@
                       InputGestureText="Ctrl+O"
                       Command="{Binding BrowseInputCommand}"/>
             <Separator/>
-            <MenuItem x:Name="ExitMenuItem" Header="Exit"/>
+            <MenuItem x:Name="ExitMenuItem" Header="Exit" Command="{Binding ExitCommand}"/>
         </MenuItem>
     </Menu>
 
