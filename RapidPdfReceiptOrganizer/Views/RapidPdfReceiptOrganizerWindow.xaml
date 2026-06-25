@@ -238,7 +238,7 @@
                          Text="{Binding InputPath, UpdateSourceTrigger=PropertyChanged}"/>
                 <Button x:Name="BrowseInputPathButton"
                         Grid.Column="1"
-                        Content="Browse…"
+                        Content="Browse..."
                         Style="{StaticResource GhostButton}"
                         Command="{Binding BrowseInputCommand}"/>
             </Grid>
@@ -277,10 +277,15 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <TextBox x:Name="OutputPathBox" Grid.Column="0" Style="{StaticResource Input}"
-                         Text="C:\Users\Public\Documents\Renamed PDFs"/>
-                <Button x:Name="BrowseOutputButton" Grid.Column="1" Content="Browse…"
-                        Style="{StaticResource GhostButton}"/>
+                <TextBox x:Name="OutputPathBox"
+                         Grid.Column="0"
+                         Style="{StaticResource Input}"
+                         Text="{Binding OutputPath, UpdateSourceTrigger=PropertyChanged}"/>
+                <Button x:Name="BrowseOutputButton"
+                        Grid.Column="1"
+                        Content="Browse..."
+                        Style="{StaticResource GhostButton}"
+                        Command="{Binding BrowseOutputCommand}"/>
             </Grid>
 
             <TextBlock Text="RENAMING PATTERN" Style="{StaticResource Label}"/>

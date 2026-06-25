@@ -11,6 +11,7 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
 {
     #region Fields
     private string _inputPath = string.Empty;
+    private string _outputPath = string.Empty;
     #endregion
 
     #region Events
@@ -21,12 +22,27 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
     public string InputPath
     {
         get => _inputPath;
-        set { _inputPath = value; OnPropertyChanged(); }
+        set
+        {
+            _inputPath = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public string OutputPath
+    {
+        get => _outputPath;
+        set
+        {
+            _outputPath = value;
+            OnPropertyChanged();
+        }
     }
     #endregion
 
     #region Commands
     public ICommand BrowseInputCommand { get; }
+    public ICommand BrowseOutputCommand { get; }
     public ICommand ExitCommand { get; }
     #endregion
 
@@ -34,6 +50,7 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
     public RapidPdfReceiptViewModel()
     {
         BrowseInputCommand = new BrowseCommand(BrowseInput);
+        BrowseOutputCommand = new BrowseCommand(BrowseOutput);
         ExitCommand = new ExitCommand(Exit);
     }
     #endregion
@@ -51,6 +68,19 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
         if (dialog.ShowDialog() == true)
         {
             InputPath = dialog.FileName;
+        }
+    }
+
+    private void BrowseOutput()
+    {
+        var dialog = new OpenFolderDialog
+        {
+            Title = "Select output folder"
+        };
+
+        if (dialog.ShowDialog() == true)
+        {
+            OutputPath = dialog.FolderName;
         }
     }
 
