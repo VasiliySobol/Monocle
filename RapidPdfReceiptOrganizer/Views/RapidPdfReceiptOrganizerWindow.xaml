@@ -193,9 +193,12 @@
     <Menu DockPanel.Dock="Top" Background="#F4F5F7" BorderBrush="{StaticResource Line}"
           BorderThickness="0,0,0,1" Padding="4,2" FontSize="12">
         <MenuItem Header="_File">
-            <MenuItem x:Name="OpenMenuItem" Header="_Open ZIP or PDFs…" InputGestureText="Ctrl+O"/>
+            <MenuItem x:Name="OpenMenuItem"
+                      Header="Open ZIP or PDFs"
+                      InputGestureText="Ctrl+O"
+                      Command="{Binding BrowseInputCommand}"/>
             <Separator/>
-            <MenuItem x:Name="ExitMenuItem" Header="E_xit"/>
+            <MenuItem x:Name="ExitMenuItem" Header="Exit"/>
         </MenuItem>
     </Menu>
 
