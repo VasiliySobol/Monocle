@@ -17,6 +17,10 @@
         <vm:RapidPdfReceiptViewModel/>
     </Window.DataContext>
 
+    <Window.InputBindings>
+        <KeyBinding Key="O" Modifiers="Ctrl" Command="{Binding BrowseInputCommand}"/>
+    </Window.InputBindings>
+
     <Window.Resources>
 
         <!-- ============ Palette ============ -->
