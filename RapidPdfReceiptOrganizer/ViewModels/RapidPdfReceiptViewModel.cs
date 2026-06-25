@@ -46,10 +46,14 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
         };
 
         if (dialog.ShowDialog() == true)
+        {
             InputPath = dialog.FileName;
+        }
     }
 
     protected void OnPropertyChanged([CallerMemberName] string? name = null)
-        => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    }
     #endregion
 }
