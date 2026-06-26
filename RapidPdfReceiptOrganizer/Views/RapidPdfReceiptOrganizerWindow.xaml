@@ -246,14 +246,17 @@
 
         <!-- ===== Drag & Drop area ===== -->
         <Border x:Name="DropZone" Grid.Row="2" Margin="0,0,0,16"
-                Height="130" CornerRadius="12" AllowDrop="True"
-                Background="#EEF2FB">
+                Height="130" CornerRadius="12" AllowDrop="True">
             <Border.Style>
                 <Style TargetType="Border">
-                    <Setter Property="BorderBrush" Value="#C2D0F2"/>
+                    <Setter Property="Background" Value="{StaticResource Surface}"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
                     <Setter Property="BorderThickness" Value="2"/>
                     <Style.Triggers>
-                        <Trigger Property="AllowDrop" Value="True"/>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Background" Value="#EEF2FB"/>
+                            <Setter Property="BorderBrush" Value="#C2D0F2"/>
+                        </Trigger>
                     </Style.Triggers>
                 </Style>
             </Border.Style>
