@@ -245,8 +245,14 @@
         </StackPanel>
 
         <!-- ===== Drag & Drop area ===== -->
-        <Border x:Name="DropZone" Grid.Row="2" Margin="0,0,0,16"
-                Height="130" CornerRadius="12" AllowDrop="True" Cursor="Hand">
+        <Border x:Name="DropZone" 
+                Grid.Row="2"
+                Margin="0,0,0,16"
+                Height="130"
+                CornerRadius="12"
+                AllowDrop="True"
+                Cursor="Hand"
+                Drop="DropZone_Drop">
             <Border.InputBindings>
                 <MouseBinding MouseAction="LeftClick" Command="{Binding BrowseInputCommand}"/>
             </Border.InputBindings>
