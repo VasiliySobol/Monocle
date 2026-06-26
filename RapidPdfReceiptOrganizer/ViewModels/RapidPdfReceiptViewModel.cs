@@ -43,6 +43,7 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
     #region Commands
     public ICommand BrowseInputCommand { get; }
     public ICommand BrowseOutputCommand { get; }
+    public ICommand DropInputCommand { get; }
     public ICommand ExitCommand { get; }
     #endregion
 
@@ -51,6 +52,7 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
     {
         BrowseInputCommand = new BrowseCommand(BrowseInput);
         BrowseOutputCommand = new BrowseCommand(BrowseOutput);
+        DropInputCommand = new DropCommand(path => InputPath = path);
         ExitCommand = new ExitCommand(Exit);
     }
     #endregion
