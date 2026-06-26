@@ -246,7 +246,10 @@
 
         <!-- ===== Drag & Drop area ===== -->
         <Border x:Name="DropZone" Grid.Row="2" Margin="0,0,0,16"
-                Height="130" CornerRadius="12" AllowDrop="True">
+                Height="130" CornerRadius="12" AllowDrop="True" Cursor="Hand">
+            <Border.InputBindings>
+                <MouseBinding MouseAction="LeftClick" Command="{Binding BrowseInputCommand}"/>
+            </Border.InputBindings>
             <Border.Style>
                 <Style TargetType="Border">
                     <Setter Property="Background" Value="{StaticResource Surface}"/>
