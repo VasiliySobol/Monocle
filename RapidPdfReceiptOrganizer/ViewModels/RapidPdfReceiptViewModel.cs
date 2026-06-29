@@ -12,6 +12,8 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
     #region Fields
     private string _inputPath = string.Empty;
     private string _outputPath = string.Empty;
+    private bool _deleteSource;
+    private bool _createSubfolder;
     #endregion
 
     #region Events
@@ -35,6 +37,26 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
         set
         {
             _outputPath = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool DeleteSource
+    {
+        get => _deleteSource;
+        set
+        {
+            _deleteSource = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool CreateSubfolder
+    {
+        get => _createSubfolder;
+        set
+        {
+            _createSubfolder = value;
             OnPropertyChanged();
         }
     }
