@@ -10,10 +10,11 @@ namespace RapidPdfReceiptOrganizer.ViewModels;
 public class RapidPdfReceiptViewModel : INotifyPropertyChanged
 {
     #region Fields
-    private string _inputPath = string.Empty;
-    private string _outputPath = string.Empty;
     private bool _deleteSource;
     private bool _createSubfolder;
+
+    private string _inputPath = string.Empty;
+    private string _outputPath = string.Empty;
     #endregion
 
     #region Events

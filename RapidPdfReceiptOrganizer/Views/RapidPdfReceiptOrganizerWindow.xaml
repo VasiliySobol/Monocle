@@ -353,10 +353,12 @@
 
         <!-- ===== Options + start ===== -->
         <StackPanel Grid.Row="5">
-            <CheckBox x:Name="DeleteSourceCheck" Style="{StaticResource Check}"
+            <CheckBox x:Name="DeleteSourceCheck"
+                      Style="{StaticResource Check}"
                       IsChecked="{Binding DeleteSource}"
                       Content="Delete the original ZIP archive / source files after processing"/>
-            <CheckBox x:Name="CreateSubfolderCheck" Style="{StaticResource Check}"
+            <CheckBox x:Name="CreateSubfolderCheck"
+                      Style="{StaticResource Check}"
                       IsChecked="{Binding CreateSubfolder}"
                       Content="Create a separate subfolder inside the output directory"/>
 
