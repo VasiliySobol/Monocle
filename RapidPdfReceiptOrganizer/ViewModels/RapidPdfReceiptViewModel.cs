@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Input;
 using Microsoft.Win32;
 using RapidPdfReceiptOrganizer.Commands;
+using RapidPdfReceiptOrganizer.Services;
 
 namespace RapidPdfReceiptOrganizer.ViewModels;
 
@@ -15,6 +16,8 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
 
     private string _inputPath = string.Empty;
     private string _outputPath = string.Empty;
+
+    private readonly RenameService _renameService = new();
     #endregion
 
     #region Events
