@@ -5,9 +5,9 @@ namespace RapidPdfReceiptOrganizer.Services;
 
 public class RenameService
 {
-    public void Extract(string path, string output)
+    public void Extract(string input, string output)
     {
-        using var archive = ZipFile.OpenRead(path);
+        using var archive = ZipFile.OpenRead(input);
 
         foreach (var entry in archive.Entries)
         {
