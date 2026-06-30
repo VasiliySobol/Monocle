@@ -7,6 +7,11 @@ public class RenameService
 {
     public static List<string> GetPdfEntries(string input)
     {
+        if (string.IsNullOrWhiteSpace(input) ||
+            !File.Exists(input) ||
+            !Path.GetExtension(input).Equals(".zip", StringComparison.OrdinalIgnoreCase))
+            return [];
+
         using var archive = ZipFile.OpenRead(input);
 
         return archive.Entries
