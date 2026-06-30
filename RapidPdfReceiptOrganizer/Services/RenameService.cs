@@ -5,6 +5,16 @@ namespace RapidPdfReceiptOrganizer.Services;
 
 public class RenameService
 {
+    public static List<string> GetPdfEntries(string input)
+    {
+        using var archive = ZipFile.OpenRead(input);
+
+        return archive.Entries
+            .Where(e => e.FullName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+            .Select(e => Path.GetFileName(e.FullName))
+            .ToList();
+    }
+
     public void Extract(string input, string output)
     {
         using var archive = ZipFile.OpenRead(input);
