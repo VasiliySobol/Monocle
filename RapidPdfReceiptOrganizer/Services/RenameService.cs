@@ -7,10 +7,10 @@ public class RenameService
 {
     public static List<string> GetPdfEntries(string input)
     {
-        if (string.IsNullOrWhiteSpace(input) ||
-            !File.Exists(input) ||
-            !Path.GetExtension(input).Equals(".zip", StringComparison.OrdinalIgnoreCase))
-            return [];
+        if (!IsValidZipPath(input))
+        {
+            return new List<string>();
+        }
 
         using var archive = ZipFile.OpenRead(input);
 
@@ -18,6 +18,13 @@ public class RenameService
             .Where(e => e.FullName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
             .Select(e => Path.GetFileName(e.FullName))
             .ToList();
+    }
+
+    private static bool IsValidZipPath(string input)
+    {
+        return !string.IsNullOrWhiteSpace(input) &&
+               File.Exists(input) &&
+               Path.GetExtension(input).Equals(".zip", StringComparison.OrdinalIgnoreCase);
     }
 
     public void Extract(string input, string output)
