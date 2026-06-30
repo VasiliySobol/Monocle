@@ -20,11 +20,11 @@ public class RenameService
             .ToList();
     }
 
-    private static bool IsValidZipPath(string input)
+    private static bool IsValidZipPath(string inputPath)
     {
-        return !string.IsNullOrWhiteSpace(input) &&
-               File.Exists(input) &&
-               Path.GetExtension(input).Equals(".zip", StringComparison.OrdinalIgnoreCase);
+        return !string.IsNullOrWhiteSpace(inputPath) &&
+               File.Exists(inputPath) &&
+               Path.GetExtension(inputPath).Equals(".zip", StringComparison.OrdinalIgnoreCase);
     }
 
     public void Extract(string input, string output)
