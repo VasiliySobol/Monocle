@@ -19,7 +19,7 @@ public class RenameService
 
     public static List<string> GetPdfEntries(string input)
     {
-        if (!IsValidPath(input, SupportedExtension.Zip))
+        if (!IsValidPath(input))
         {
             return new List<string>();
         }
@@ -32,7 +32,7 @@ public class RenameService
             .ToList();
     }
 
-    private static bool IsValidPath(string inputPath, params SupportedExtension[] extensions)
+    private static bool IsValidPath(string inputPath)
     {
         if (string.IsNullOrWhiteSpace(inputPath) || !File.Exists(inputPath))
         {
@@ -41,7 +41,7 @@ public class RenameService
 
         var fileExtension = Path.GetExtension(inputPath);
 
-        return extensions.Any(e => Extensions[e].Equals(fileExtension, StringComparison.OrdinalIgnoreCase));
+        return Extensions.Values.Any(e => e.Equals(fileExtension, StringComparison.OrdinalIgnoreCase));
     }
 
     public void Extract(string input, string output)
