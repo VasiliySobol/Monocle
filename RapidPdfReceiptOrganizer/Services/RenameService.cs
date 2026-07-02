@@ -3,11 +3,23 @@ using System.IO.Compression;
 
 namespace RapidPdfReceiptOrganizer.Services;
 
+public enum SupportedExtension
+{
+    Zip,
+    Pdf
+}
+
 public class RenameService
 {
+    private static readonly Dictionary<SupportedExtension, string> Extensions = new()
+    {
+        { SupportedExtension.Zip, ".zip" },
+        { SupportedExtension.Pdf, ".pdf" }
+    };
+
     public static List<string> GetPdfEntries(string input)
     {
-        if (!IsValidZipPath(input))
+        if (!IsValidPath(input, SupportedExtension.Zip))
         {
             return new List<string>();
         }
@@ -20,18 +32,16 @@ public class RenameService
             .ToList();
     }
 
-    private static bool IsValidZipPath(string inputPath)
+    private static bool IsValidPath(string inputPath, params SupportedExtension[] extensions)
     {
-        return !string.IsNullOrWhiteSpace(inputPath) &&
-               File.Exists(inputPath) &&
-               Path.GetExtension(inputPath).Equals(".zip", StringComparison.OrdinalIgnoreCase);
-    }
+        if (string.IsNullOrWhiteSpace(inputPath) || !File.Exists(inputPath))
+        {
+            return false;
+        }
 
-    private static bool IsValidPdfPath(string inputPath)
-    {
-        return !string.IsNullOrWhiteSpace(inputPath) &&
-               File.Exists(inputPath) &&
-               Path.GetExtension(inputPath).Equals(".pdf", StringComparison.OrdinalIgnoreCase);
+        var fileExtension = Path.GetExtension(inputPath);
+
+        return extensions.Any(e => Extensions[e].Equals(fileExtension, StringComparison.OrdinalIgnoreCase));
     }
 
     public void Extract(string input, string output)
@@ -47,7 +57,7 @@ public class RenameService
 
             var fileName = Path.GetFileName(entry.FullName);
             var destination = Path.Combine(output, fileName);
-            
+
             entry.ExtractToFile(destination, overwrite: true);
         }
     }
