@@ -27,6 +27,13 @@ public class RenameService
                Path.GetExtension(inputPath).Equals(".zip", StringComparison.OrdinalIgnoreCase);
     }
 
+    private static bool IsValidPdfPath(string inputPath)
+    {
+        return !string.IsNullOrWhiteSpace(inputPath) &&
+               File.Exists(inputPath) &&
+               Path.GetExtension(inputPath).Equals(".pdf", StringComparison.OrdinalIgnoreCase);
+    }
+
     public void Extract(string input, string output)
     {
         using var archive = ZipFile.OpenRead(input);
