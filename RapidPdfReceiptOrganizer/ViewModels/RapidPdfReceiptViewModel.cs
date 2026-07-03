@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Input;
 using Microsoft.Win32;
 using RapidPdfReceiptOrganizer.Commands;
+using RapidPdfReceiptOrganizer.Models;
 using RapidPdfReceiptOrganizer.Services;
 
 namespace RapidPdfReceiptOrganizer.ViewModels;
@@ -16,6 +17,7 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
 
     private string _inputPath = string.Empty;
     private string _outputPath = string.Empty;
+    private List<RenameEntry> _previewItems = new List<RenameEntry>();
 
     private readonly RenameService _renameService = new();
     #endregion
@@ -31,6 +33,19 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
         set
         {
             _inputPath = value;
+            OnPropertyChanged();
+            PreviewItems = RenameService.GetPdfEntries(value)
+                .Select(name => new RenameEntry { OldName = name })
+                .ToList();
+        }
+    }
+
+    public List<RenameEntry> PreviewItems
+    {
+        get => _previewItems;
+        set
+        {
+            _previewItems = value;
             OnPropertyChanged();
         }
     }
