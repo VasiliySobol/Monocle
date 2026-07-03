@@ -24,24 +24,27 @@ public class RenameService
             return new List<string>();
         }
 
-        var extension = Path.GetExtension(input);
-
-        if (extension.Equals(Extensions[SupportedExtension.Zip], StringComparison.OrdinalIgnoreCase))
+        switch (Path.GetExtension(input).ToLowerInvariant())
         {
-            using var archive = ZipFile.OpenRead(input);
-
-            return archive.Entries
-                .Where(e => e.FullName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
-                .Select(e => Path.GetFileName(e.FullName))
-                .ToList();
+            case ".zip":
+            {
+                using (var archive = ZipFile.OpenRead(input))
+                {
+                    return archive.Entries
+                        .Where(e => e.FullName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+                        .Select(e => Path.GetFileName(e.FullName))
+                        .ToList();
+                }
+            }
+            case ".pdf":
+            {
+                return new List<string> { Path.GetFileName(input) };
+            }
+            default:
+            {
+                return new List<string>();
+            }    
         }
-
-        if (extension.Equals(Extensions[SupportedExtension.Pdf], StringComparison.OrdinalIgnoreCase))
-        {
-            return new List<string> { Path.GetFileName(input) };
-        }
-
-        return new List<string>();
     }
 
     private static bool IsValidPath(string inputPath)
