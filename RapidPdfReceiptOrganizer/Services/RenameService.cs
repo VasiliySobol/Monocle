@@ -24,12 +24,19 @@ public class RenameService
             return new List<string>();
         }
 
-        using var archive = ZipFile.OpenRead(input);
+        var extension = Path.GetExtension(input);
 
-        return archive.Entries
-            .Where(e => e.FullName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
-            .Select(e => Path.GetFileName(e.FullName))
-            .ToList();
+        if (extension.Equals(Extensions[SupportedExtension.Zip], StringComparison.OrdinalIgnoreCase))
+        {
+            using var archive = ZipFile.OpenRead(input);
+
+            return archive.Entries
+                .Where(e => e.FullName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+                .Select(e => Path.GetFileName(e.FullName))
+                .ToList();
+        }
+
+        return new List<string> { Path.GetFileName(input) };
     }
 
     private static bool IsValidPath(string inputPath)
