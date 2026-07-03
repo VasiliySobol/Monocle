@@ -36,7 +36,12 @@ public class RenameService
                 .ToList();
         }
 
-        return new List<string> { Path.GetFileName(input) };
+        if (extension.Equals(Extensions[SupportedExtension.Pdf], StringComparison.OrdinalIgnoreCase))
+        {
+            return new List<string> { Path.GetFileName(input) };
+        }
+
+        return new List<string>();
     }
 
     private static bool IsValidPath(string inputPath)
