@@ -3,19 +3,10 @@ using System.IO.Compression;
 
 namespace RapidPdfReceiptOrganizer.Services;
 
-public enum SupportedExtension
-{
-    Zip,
-    Pdf
-}
-
 public class RenameService
 {
-    private static readonly Dictionary<SupportedExtension, string> Extensions = new()
-    {
-        { SupportedExtension.Zip, ".zip" },
-        { SupportedExtension.Pdf, ".pdf" }
-    };
+    private const string ZipExtension = ".zip";
+    private const string PdfExtension = ".pdf";
 
     public static List<string> GetPdfEntries(string input)
     {
@@ -26,24 +17,24 @@ public class RenameService
 
         switch (Path.GetExtension(input).ToLowerInvariant())
         {
-            case ".zip":
+            case ZipExtension:
             {
                 using (var archive = ZipFile.OpenRead(input))
                 {
                     return archive.Entries
-                        .Where(e => e.FullName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+                        .Where(e => e.FullName.EndsWith(PdfExtension, StringComparison.OrdinalIgnoreCase))
                         .Select(e => Path.GetFileName(e.FullName))
                         .ToList();
                 }
             }
-            case ".pdf":
+            case PdfExtension:
             {
                 return new List<string> { Path.GetFileName(input) };
             }
             default:
             {
                 return new List<string>();
-            }    
+            }
         }
     }
 
@@ -56,7 +47,8 @@ public class RenameService
 
         var fileExtension = Path.GetExtension(inputPath);
 
-        return Extensions.Values.Any(e => e.Equals(fileExtension, StringComparison.OrdinalIgnoreCase));
+        return fileExtension.Equals(ZipExtension, StringComparison.OrdinalIgnoreCase) ||
+               fileExtension.Equals(PdfExtension, StringComparison.OrdinalIgnoreCase);
     }
 
     public void Extract(string input, string output)
@@ -65,7 +57,7 @@ public class RenameService
 
         foreach (var entry in archive.Entries)
         {
-            if (!entry.FullName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+            if (!entry.FullName.EndsWith(PdfExtension, StringComparison.OrdinalIgnoreCase))
             {
                 continue;
             }
