@@ -69,6 +69,11 @@ public class RenameService
         }
     }
 
+    public static string GetPreview(string input)
+    {
+        return input;
+    }
+
     public void Rename(string inputPath, string outputPath, bool deleteSource, bool createSubfolder)
     {
     }
