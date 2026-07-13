@@ -1,7 +1,6 @@
 using System.IO;
 using System.IO.Compression;
 using UglyToad.PdfPig;
-using UglyToad.PdfPig.Content;
 
 namespace RapidPdfReceiptOrganizer.Services;
 
@@ -93,11 +92,23 @@ public class RenameService
         }
     }
 
-    public static List<Page> ParsePdf(string input)
+    public static string? ParsePdf(string input)
     {
         using var document = PdfDocument.Open(input);
 
-        return document.GetPages().ToList();
+        foreach (var page in document.GetPages())
+        {
+            var text = page.Text;
+
+            var match = ServiceKeys.FirstOrDefault(key => text.Contains(key, StringComparison.OrdinalIgnoreCase));
+
+            if (match != null)
+            {
+                return match;
+            }
+        }
+
+        return null;
     }
 
     public static string GetPreview(string input)
