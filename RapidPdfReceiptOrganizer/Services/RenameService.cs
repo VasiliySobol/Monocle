@@ -113,6 +113,13 @@ public class RenameService
 
     public static string GetPreview(string input)
     {
+        var key = ParsePdf(input);
+
+        if (key != null && ServiceNames.TryGetValue(key, out var value))
+        {
+            return value;
+        }
+
         return input;
     }
 
