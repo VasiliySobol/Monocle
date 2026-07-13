@@ -10,6 +10,19 @@ public class RenameService
     private const string ZipExtension = ".zip";
     private const string PdfExtension = ".pdf";
 
+    private static readonly Dictionary<string, string> ServiceNames = new()
+    {
+        { "КП ДНІПРОВОДОКАНАЛ (ОБСЛУГОВУВАННЯ)", "Абонентське обслуговування Дніпроводоканал" },
+        { "КП ТЕПЛОЕНЕРГО ДМР (ОБСЛУГОВУВАННЯ)", "Абонентське обслуговування Теплоенерго" },
+        { "За вивіз сміття", "Вивіз сміття" },
+        { "За воду та каналізацію", "Вода та каналізація" },
+        { "Доставка газу", "Газ (доставка)" },
+        { "Плата за спожитий газ", "Газ" },
+        { "За електроенергію", "Електроенергія" },
+        { "Квартплата", "Квартплата" },
+        { "За опалення та гарячу воду", "Опалення та гаряча вода" }
+    };
+
     public static List<string> GetPdfEntries(string input)
     {
         if (!IsValidPath(input))
