@@ -52,7 +52,7 @@ public class RenameService
             }
             case PdfExtension:
             {
-                return new List<string> { Path.GetFileName(input) };
+                return new List<string> { input };
             }
             default:
             {

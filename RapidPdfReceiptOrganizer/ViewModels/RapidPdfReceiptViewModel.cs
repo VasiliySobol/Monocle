@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.IO;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
@@ -35,7 +36,7 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
             _inputPath = value;
             OnPropertyChanged();
             PreviewItems = RenameService.GetPdfEntries(value)
-                .Select(name => new RenameEntry { OldName = name, NewName = RenameService.GetPreview(name) })
+                .Select(name => new RenameEntry { OldName = Path.GetFileName(name), NewName = RenameService.GetPreview(name) })
                 .ToList();
         }
     }
