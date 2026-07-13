@@ -30,6 +30,8 @@ public class RenameService
         { "КП ТЕПЛОЕНЕРГО ДМР", "Опалення та гаряча вода" }
     };
 
+    private static readonly List<string> ServiceKeys = new(ServiceNames.Keys);
+
     public static List<string> GetPdfEntries(string input)
     {
         if (!IsValidPath(input))
