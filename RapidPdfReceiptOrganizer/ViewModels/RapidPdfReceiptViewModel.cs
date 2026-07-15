@@ -18,7 +18,7 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
 
     private string _inputPath = string.Empty;
     private string _outputPath = string.Empty;
-    private List<RenameEntry> _previewItems = new List<RenameEntry>();
+    private List<RenameEntry> _previewItems = new();
 
     private readonly RenameService _renameService = new();
     #endregion
