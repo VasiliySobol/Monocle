@@ -59,7 +59,7 @@ public class RenameService
         }
     }
 
-    private static bool IsValidPath(string inputPath)
+    public static bool IsValidPath(string inputPath)
     {
         if (string.IsNullOrWhiteSpace(inputPath) || !File.Exists(inputPath))
         {

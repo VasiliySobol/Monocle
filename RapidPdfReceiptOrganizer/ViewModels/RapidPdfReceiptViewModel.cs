@@ -19,8 +19,6 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
     private string _inputPath = string.Empty;
     private string _outputPath = string.Empty;
     private List<RenameEntry> _previewItems = new();
-
-    private readonly RenameService _renameService = new();
     #endregion
 
     #region Events
@@ -87,6 +85,7 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
     public ICommand BrowseOutputCommand { get; }
     public ICommand DropInputCommand { get; }
     public ICommand ExitCommand { get; }
+    public ICommand StartCommand { get; }
     #endregion
 
     #region Constructors
@@ -96,6 +95,7 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
         BrowseOutputCommand = new BrowseCommand(BrowseOutput);
         DropInputCommand = new DropCommand(path => InputPath = path);
         ExitCommand = new ExitCommand(Exit);
+        StartCommand = new BrowseCommand(Start, CanStart);
     }
     #endregion
 
@@ -131,6 +131,15 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
     protected void OnPropertyChanged([CallerMemberName] string? name = null)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    }
+
+    private void Start()
+    {
+    }
+
+    private bool CanStart()
+    {
+        return RenameService.IsValidPath(_inputPath) && Directory.Exists(_outputPath);
     }
 
     private void Exit()
