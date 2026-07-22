@@ -90,7 +90,7 @@ public class RenameService
         }
     }
 
-    public static string? ParsePdf(string input)
+    public static string? ParsePdfDirectly(string input)
     {
         using var document = PdfDocument.Open(input);
 
@@ -111,7 +111,7 @@ public class RenameService
 
     public static string GetPreview(string input)
     {
-        var key = ParsePdf(input);
+        var key = ParsePdfDirectly(input);
 
         if (key != null && ServiceNames.TryGetValue(key, out var value))
         {
