@@ -90,26 +90,9 @@ public class RenameService
         }
     }
 
-    private static PdfDocument? TryReadPdfDirectly(string input)
-    {
-        try
-        {
-            return PdfDocument.Open(input);
-        }
-        catch
-        {
-            return null;
-        }
-    }
-
     public static string? ParsePdf(string input)
     {
-        using var document = TryReadPdfDirectly(input);
-
-        if (document is null)
-        {
-            return null;
-        }
+        using var document = PdfDocument.Open(input);
 
         foreach (var page in document.GetPages())
         {
