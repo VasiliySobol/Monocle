@@ -95,7 +95,7 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
         BrowseOutputCommand = new BrowseCommand(BrowseOutput);
         DropInputCommand = new DropCommand(path => InputPath = path);
         ExitCommand = new ExitCommand(Exit);
-        RenameCommand = new BrowseCommand(Rename, CanRename);
+        RenameCommand = new RenameCommand(Rename, CanRename);
     }
     #endregion
 
