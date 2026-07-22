@@ -366,7 +366,7 @@
             <Button x:Name="StartButton"
                     Content="Start renaming"
                     Style="{StaticResource PrimaryButton}"
-                    Command="{Binding StartCommand}"
+                    Command="{Binding RenameCommand}"
                     Margin="0,6,0,0"/>
         </StackPanel>
 
