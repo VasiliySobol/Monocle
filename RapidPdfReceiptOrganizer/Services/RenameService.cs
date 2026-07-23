@@ -40,14 +40,12 @@ public class RenameService
         {
             case ZipExtension:
             {
-                using (var archive = ZipFile.OpenRead(input))
-                {
+                    using var archive = ZipFile.OpenRead(input);
                     return archive.Entries
                         .Where(e => e.FullName.EndsWith(PdfExtension, StringComparison.OrdinalIgnoreCase))
                         .Select(e => Path.GetFileName(e.FullName))
                         .ToList();
                 }
-            }
             case PdfExtension:
             {
                 return new List<string> { input };
