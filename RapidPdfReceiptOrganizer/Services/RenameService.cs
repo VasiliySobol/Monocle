@@ -92,21 +92,28 @@ public class RenameService
 
     public static string? ParsePdfDirectly(string input)
     {
-        using var document = PdfDocument.Open(input);
-
-        foreach (var page in document.GetPages())
+        try
         {
-            var text = page.Text;
+            using var document = PdfDocument.Open(input);
 
-            var match = ServiceKeys.FirstOrDefault(key => text.Contains(key, StringComparison.OrdinalIgnoreCase));
-
-            if (match != null)
+            foreach (var page in document.GetPages())
             {
-                return match;
-            }
-        }
+                var text = page.Text;
 
-        return null;
+                var match = ServiceKeys.FirstOrDefault(key => text.Contains(key, StringComparison.OrdinalIgnoreCase));
+
+                if (match != null)
+                {
+                    return match;
+                }
+            }
+
+            return null;
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     public static string GetPreview(string input)
