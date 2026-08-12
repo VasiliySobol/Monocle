@@ -33,7 +33,8 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
         {
             _inputPath = value;
             OnPropertyChanged();
-            PreviewItems = RenameService.GetPdfEntries(value)
+            var fileObject = new[] { RenameService.GetPdfEntries(value) }.FirstOrDefault();
+            PreviewItems = (fileObject?.PdfEntries ?? new List<string>())
                 .Select(name => new RenameEntry { OldName = Path.GetFileName(name), NewName = RenameService.GetPreview(name) })
                 .ToList();
         }

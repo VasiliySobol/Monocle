@@ -1,5 +1,6 @@
 using System.IO;
 using System.IO.Compression;
+using RapidPdfReceiptOrganizer.Models;
 using UglyToad.PdfPig;
 
 namespace RapidPdfReceiptOrganizer.Services;
@@ -29,30 +30,38 @@ public class RenameService
 
     private static readonly List<string> ServiceKeys = new(ServiceNames.Keys);
 
-    public static List<string> GetPdfEntries(string input)
+    public static FileObjectModel GetPdfEntries(string input)
     {
         if (!IsValidPath(input))
         {
-            return new List<string>();
+            return new FileObjectModel();
         }
 
         switch (Path.GetExtension(input).ToLowerInvariant())
         {
             case ZipExtension:
             {
-                    using var archive = ZipFile.OpenRead(input);
-                    return archive.Entries
+                using var archive = ZipFile.OpenRead(input);
+                return new FileObjectModel
+                {
+                    FilePath = input,
+                    PdfEntries = archive.Entries
                         .Where(e => e.FullName.EndsWith(PdfExtension, StringComparison.OrdinalIgnoreCase))
                         .Select(e => Path.GetFileName(e.FullName))
-                        .ToList();
-                }
+                        .ToList()
+                };
+            }
             case PdfExtension:
             {
-                return new List<string> { input };
+                return new FileObjectModel
+                {
+                    FilePath = input,
+                    PdfEntries = new List<string> { input }
+                };
             }
             default:
             {
-                return new List<string>();
+                return new FileObjectModel();
             }
         }
     }
