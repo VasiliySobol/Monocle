@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.IO.Compression;
 using RapidPdfReceiptOrganizer.Models;
 using UglyToad.PdfPig;
@@ -53,10 +53,13 @@ public class RenameService
             }
             case PdfExtension:
             {
+                var key = ParsePdfDirectly(input);
+                var pdfEntry = key != null ? GetPreview(key) : Path.GetFileName(input);
+
                 return new FileObjectModel
                 {
                     FilePath = input,
-                    PdfEntries = new List<string> { input }
+                    PdfEntries = new List<string> { pdfEntry }
                 };
             }
             default:
@@ -162,16 +165,14 @@ public class RenameService
         }
     }
 
-    public static string GetPreview(string input)
+    public static string GetPreview(string key)
     {
-        var key = ParsePdfDirectly(input);
-
         if (key != null && ServiceNames.TryGetValue(key, out var value))
         {
             return value;
         }
 
-        return input;
+        return key;
     }
 
     public void Rename(string inputPath, string outputPath, bool deleteSource, bool createSubfolder)
