@@ -97,25 +97,29 @@ public class RenameService
         }
     }
 
+    private static string? GetNewPotentialPdfName(PdfDocument document)
+    {
+        foreach (var page in document.GetPages())
+        {
+            var text = page.Text;
+
+            var match = ServiceKeys.FirstOrDefault(key => text.Contains(key, StringComparison.OrdinalIgnoreCase));
+
+            if (match != null)
+            {
+                return match;
+            }
+        }
+
+        return null;
+    }
+
     public static string? ParsePdfDirectly(string input)
     {
         try
         {
             using var document = PdfDocument.Open(input);
-
-            foreach (var page in document.GetPages())
-            {
-                var text = page.Text;
-
-                var match = ServiceKeys.FirstOrDefault(key => text.Contains(key, StringComparison.OrdinalIgnoreCase));
-
-                if (match != null)
-                {
-                    return match;
-                }
-            }
-
-            return null;
+            return GetNewPotentialPdfName(document);
         }
         catch
         {
@@ -142,17 +146,11 @@ public class RenameService
                 buffer.Position = 0;
 
                 using var document = PdfDocument.Open(buffer);
+                var match = GetNewPotentialPdfName(document);
 
-                foreach (var page in document.GetPages())
+                if (match != null)
                 {
-                    var text = page.Text;
-
-                    var match = ServiceKeys.FirstOrDefault(key => text.Contains(key, StringComparison.OrdinalIgnoreCase));
-
-                    if (match != null)
-                    {
-                        return match;
-                    }
+                    return match;
                 }
             }
 
