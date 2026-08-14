@@ -47,7 +47,7 @@ public class RenameService
                     FilePath = input,
                     PdfEntries = archive.Entries
                         .Where(e => e.FullName.EndsWith(PdfExtension, StringComparison.OrdinalIgnoreCase))
-                        .Select(e => Path.GetFileName(e.FullName))
+                        .Select(e => e.FullName)
                         .ToList()
                 };
             }
