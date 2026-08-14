@@ -123,6 +123,47 @@ public class RenameService
         }
     }
 
+    public static string? ParsePdfArchived(string archivePath)
+    {
+        try
+        {
+            using var archive = ZipFile.OpenRead(archivePath);
+
+            foreach (var entry in archive.Entries)
+            {
+                if (!entry.FullName.EndsWith(PdfExtension, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                using var entryStream = entry.Open();
+                using var buffer = new MemoryStream();
+                entryStream.CopyTo(buffer);
+                buffer.Position = 0;
+
+                using var document = PdfDocument.Open(buffer);
+
+                foreach (var page in document.GetPages())
+                {
+                    var text = page.Text;
+
+                    var match = ServiceKeys.FirstOrDefault(key => text.Contains(key, StringComparison.OrdinalIgnoreCase));
+
+                    if (match != null)
+                    {
+                        return match;
+                    }
+                }
+            }
+
+            return null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
     public static string GetPreview(string input)
     {
         var key = ParsePdfDirectly(input);
