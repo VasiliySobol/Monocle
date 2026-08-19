@@ -41,25 +41,18 @@ public class RenameService
         {
             case ZipExtension:
             {
-                using var archive = ZipFile.OpenRead(input);
                 return new FileObjectModel
                 {
                     FilePath = input,
-                    PdfEntries = archive.Entries
-                        .Where(e => e.FullName.EndsWith(PdfExtension, StringComparison.OrdinalIgnoreCase))
-                        .Select(e => e.FullName)
-                        .ToList()
+                    PdfEntries = GetRenameEntryListArchived(input)
                 };
             }
             case PdfExtension:
             {
-                var key = ParsePdfDirectly(input);
-                var pdfEntry = key != null ? GetPreview(key) : Path.GetFileName(input);
-
                 return new FileObjectModel
                 {
                     FilePath = input,
-                    PdfEntries = new List<string> { pdfEntry }
+                    PdfEntries = GetRenameEntryListDirectly(input)
                 };
             }
             default:
@@ -110,28 +103,34 @@ public class RenameService
 
             if (match != null)
             {
-                return match;
+                return ServiceNames[match] + PdfExtension;
             }
         }
 
         return null;
     }
 
-    public static string? ParsePdfDirectly(string input)
+    public static List<RenameEntry> GetRenameEntryListDirectly(string input)
     {
+        var result = new List<RenameEntry>();
+
         try
         {
             using var document = PdfDocument.Open(input);
-            return GetNewPotentialPdfName(document);
+            result.Add(new RenameEntry { OldName = input, NewName = GetNewPotentialPdfName(document) ?? string.Empty });
         }
         catch
         {
-            return null;
+            result.Add(new RenameEntry { OldName = input, NewName = string.Empty });
         }
+
+        return result;
     }
 
-    public static string? ParsePdfArchived(string archivePath)
+    public static List<RenameEntry> GetRenameEntryListArchived(string archivePath)
     {
+        var result = new List<RenameEntry>();
+
         try
         {
             using var archive = ZipFile.OpenRead(archivePath);
@@ -149,19 +148,16 @@ public class RenameService
                 buffer.Position = 0;
 
                 using var document = PdfDocument.Open(buffer);
-                var match = GetNewPotentialPdfName(document);
+                var newName = GetNewPotentialPdfName(document);
 
-                if (match != null)
-                {
-                    return match;
-                }
+                result.Add(new RenameEntry { OldName = entry.FullName, NewName = newName ?? string.Empty });
             }
 
-            return null;
+            return result;
         }
         catch
         {
-            return null;
+            return result;
         }
     }
 
