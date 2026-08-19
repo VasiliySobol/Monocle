@@ -161,15 +161,6 @@ public class RenameService
         }
     }
 
-    public static string GetPreview(string key)
-    {
-        if (key != null && ServiceNames.TryGetValue(key, out var value))
-        {
-            return value;
-        }
-
-        return key;
-    }
 
     public void Rename(string inputPath, string outputPath, bool deleteSource, bool createSubfolder)
     {
