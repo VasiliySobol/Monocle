@@ -18,6 +18,7 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
 
     private string _inputPath = string.Empty;
     private string _outputPath = string.Empty;
+    private string _namingPattern = "YYYY.MM %FileName%";
     private List<RenameEntry> _previewItems = new();
     #endregion
 
@@ -44,6 +45,16 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
         set
         {
             _previewItems = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public string NamingPattern
+    {
+        get => _namingPattern;
+        set
+        {
+            _namingPattern = value;
             OnPropertyChanged();
         }
     }
