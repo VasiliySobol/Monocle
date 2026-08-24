@@ -302,8 +302,8 @@
 
             <TextBlock Text="RENAMING PATTERN" Style="{StaticResource Label}"/>
             <TextBox x:Name="PatternBox" Style="{StaticResource Input}"
-                     Text="YYYY.MM %New file name%"/>
-            <TextBlock Text="%New file name% is resolved by the application logic."
+                     Text="YYYY.MM %FileName%"/>
+            <TextBlock Text="%FileName% is resolved by the application logic."
                        FontSize="11" Foreground="{StaticResource Muted}" Margin="2,5,0,0"/>
         </StackPanel>
 
