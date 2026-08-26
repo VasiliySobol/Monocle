@@ -36,6 +36,18 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
             OnPropertyChanged();
             var fileObject = new[] { RenameService.GetPdfEntries(value) }.FirstOrDefault();
             PreviewItems = fileObject?.PdfEntries ?? new List<RenameEntry>();
+
+            var now = DateTime.Now;
+            var prevMonth = now.AddMonths(-1);
+            var year = prevMonth.Month == 12 ? prevMonth.Year : now.Year;
+
+            foreach (var item in PreviewItems)
+            {
+                item.NewName = NamingPattern
+                    .Replace("YYYY", year.ToString())
+                    .Replace("MM", prevMonth.Month.ToString("D2"))
+                    .Replace("%FileName%", item.NewName);
+            }
         }
     }
 
