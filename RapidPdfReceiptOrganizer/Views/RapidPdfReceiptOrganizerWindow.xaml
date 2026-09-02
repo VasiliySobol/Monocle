@@ -303,8 +303,8 @@
             <TextBlock Text="RENAMING PATTERN" Style="{StaticResource Label}"/>
             <TextBox x:Name="PatternBox" Style="{StaticResource Input}"
                      Text="{Binding NamingPattern}"/>
-            <TextBlock Text="%FileName% is resolved by the application logic."
-                       FontSize="11" Foreground="{StaticResource Muted}" Margin="2,5,0,0"/>
+            <TextBlock Text="%FileName% is resolved by the application logic. YYYY is replaced with the current year, MM - with the previous month. If the previous month is December, the previous year is used."
+                       FontSize="11" Foreground="{StaticResource Muted}" Margin="2,5,0,0" TextWrapping="Wrap"/>
         </StackPanel>
 
         <!-- ===== Rename preview (modern list, not a table) ===== -->
