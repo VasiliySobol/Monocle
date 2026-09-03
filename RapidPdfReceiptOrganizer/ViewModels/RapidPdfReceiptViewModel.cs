@@ -43,10 +43,23 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
 
             foreach (var item in PreviewItems)
             {
-                item.NewName = NamingPattern
-                    .Replace("YYYY", year.ToString())
-                    .Replace("MM", prevMonth.Month.ToString("D2"))
-                    .Replace("%FileName%", item.NewName);
+                var name = NamingPattern;
+                if (NamingPattern.Contains("YYYY"))
+                {
+                    name = name.Replace("YYYY", year.ToString());
+                }
+                
+                if (NamingPattern.Contains("MM"))
+                {
+                    name = name.Replace("MM", prevMonth.Month.ToString("D2"));
+                }
+                
+                if (NamingPattern.Contains("%FileName%"))
+                {
+                    name = name.Replace("%FileName%", item.NewName);
+                }
+                
+                item.NewName = name;
             }
         }
     }
