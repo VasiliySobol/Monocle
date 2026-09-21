@@ -6,6 +6,10 @@ Light and smart converter for bank receipt PDFs.
 
 - .NET 9, WPF, C#
 
+## How we work
+
+- If you are unsure about a fact, path, version, or name, state this explicitly and propose a runtime check instead of guessing
+
 ## Architecture
 
 Use MVVM pattern:
