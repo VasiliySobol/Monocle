@@ -30,6 +30,22 @@ public static class RenameService
 
     private static readonly List<string> ServiceKeys = new(ServiceNames.Keys);
 
+    private static readonly string[] UkrainianMonthNames =
+    {
+        "Січень",
+        "Лютий",
+        "Березень",
+        "Квітень",
+        "Травень",
+        "Червень",
+        "Липень",
+        "Серпень",
+        "Вересень",
+        "Жовтень",
+        "Листопад",
+        "Грудень"
+    };
+
     public static FileObjectModel GetPdfEntries(string input)
     {
         if (!IsValidPath(input))
@@ -161,8 +177,106 @@ public static class RenameService
         }
     }
 
-
-    public static void Rename(string inputPath, string outputPath, bool deleteSource, bool createSubfolder)
+    public static void Rename(string inputPath, string outputPath, bool deleteSource, bool createSubfolder,
+        IEnumerable<RenameEntry> entries)
     {
+        var targetDirectory = createSubfolder ? Path.Combine(outputPath, GetSubfolderName()) : outputPath;
+        Directory.CreateDirectory(targetDirectory);
+
+        var newNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var entry in entries)
+        {
+            if (!string.IsNullOrWhiteSpace(entry.NewName))
+            {
+                newNames[Path.GetFileName(entry.OldName)] = entry.NewName;
+            }
+        }
+
+        var isArchive = Path.GetExtension(inputPath).Equals(ZipExtension, StringComparison.OrdinalIgnoreCase);
+        var tempDirectory = isArchive ? Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N")) : null;
+
+        try
+        {
+            string[] sourceFiles;
+
+            if (tempDirectory != null)
+            {
+                Directory.CreateDirectory(tempDirectory);
+                Extract(inputPath, tempDirectory);
+                sourceFiles = Directory.GetFiles(tempDirectory);
+            }
+            else
+            {
+                sourceFiles = new[] { inputPath };
+            }
+
+            var renamedCount = 0;
+
+            foreach (var sourceFile in sourceFiles)
+            {
+                if (!newNames.TryGetValue(Path.GetFileName(sourceFile), out var newName))
+                {
+                    continue;
+                }
+
+                var destination = GetUniquePath(targetDirectory, ToSafeFileName(newName));
+
+                if (isArchive)
+                {
+                    File.Move(sourceFile, destination);
+                }
+                else
+                {
+                    File.Copy(sourceFile, destination);
+                }
+
+                renamedCount++;
+            }
+
+            // Keep the source if some PDFs were not renamed, otherwise they would be lost.
+            if (deleteSource && renamedCount == sourceFiles.Length)
+            {
+                File.Delete(inputPath);
+            }
+        }
+        finally
+        {
+            if (tempDirectory != null && Directory.Exists(tempDirectory))
+            {
+                Directory.Delete(tempDirectory, recursive: true);
+            }
+        }
+    }
+
+    private static string GetSubfolderName()
+    {
+        var now = DateTime.Now;
+        var prevMonth = now.AddMonths(-1);
+        var year = prevMonth.Month == 12 ? prevMonth.Year : now.Year;
+
+        return $"{year}.{prevMonth.Month:D2} {UkrainianMonthNames[prevMonth.Month - 1]}";
+    }
+
+    private static string ToSafeFileName(string name)
+    {
+        var invalidChars = Path.GetInvalidFileNameChars();
+        var safeName = string.Concat(name.Trim().Select(c => invalidChars.Contains(c) ? '_' : c));
+
+        return safeName.EndsWith(PdfExtension, StringComparison.OrdinalIgnoreCase) ? safeName : safeName + PdfExtension;
+    }
+
+    private static string GetUniquePath(string directory, string fileName)
+    {
+        var nameWithoutExtension = Path.GetFileNameWithoutExtension(fileName);
+        var extension = Path.GetExtension(fileName);
+        var path = Path.Combine(directory, fileName);
+
+        for (var index = 2; File.Exists(path); index++)
+        {
+            path = Path.Combine(directory, $"{nameWithoutExtension} ({index}){extension}");
+        }
+
+        return path;
     }
 }

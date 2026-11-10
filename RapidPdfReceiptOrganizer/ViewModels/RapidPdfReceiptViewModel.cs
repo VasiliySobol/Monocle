@@ -170,7 +170,7 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
 
     private void Rename()
     {
-        RenameService.Rename(_inputPath, _outputPath, _deleteSource, _createSubfolder);
+        RenameService.Rename(_inputPath, _outputPath, _deleteSource, _createSubfolder, _previewItems);
     }
 
     private bool CanRename()
