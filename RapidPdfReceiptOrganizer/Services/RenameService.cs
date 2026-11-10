@@ -5,7 +5,7 @@ using UglyToad.PdfPig;
 
 namespace RapidPdfReceiptOrganizer.Services;
 
-public class RenameService
+public static class RenameService
 {
     private const string ZipExtension = ".zip";
     private const string PdfExtension = ".pdf";
@@ -75,7 +75,7 @@ public class RenameService
                fileExtension.Equals(PdfExtension, StringComparison.OrdinalIgnoreCase);
     }
 
-    public void Extract(string input, string output)
+    public static void Extract(string input, string output)
     {
         using var archive = ZipFile.OpenRead(input);
 
@@ -162,7 +162,7 @@ public class RenameService
     }
 
 
-    public void Rename(string inputPath, string outputPath, bool deleteSource, bool createSubfolder)
+    public static void Rename(string inputPath, string outputPath, bool deleteSource, bool createSubfolder)
     {
     }
 }
