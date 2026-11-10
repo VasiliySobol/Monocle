@@ -13,6 +13,8 @@ namespace RapidPdfReceiptOrganizer.ViewModels;
 public class RapidPdfReceiptViewModel : INotifyPropertyChanged
 {
     #region Fields
+    private readonly RenameService _renameService = new();
+
     private bool _deleteSource;
     private bool _createSubfolder;
 
@@ -170,6 +172,7 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
 
     private void Rename()
     {
+        _renameService.Rename(_inputPath, _outputPath, _deleteSource, _createSubfolder);
     }
 
     private bool CanRename()
