@@ -19,6 +19,7 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
     private string _inputPath = string.Empty;
     private string _outputPath = string.Empty;
     private string _namingPattern = "YYYY.MM %FileName%";
+    private List<RenameEntry> _recognizedEntries = new List<RenameEntry>();
     private List<RenameEntry> _previewItems = new();
     #endregion
 
@@ -34,33 +35,8 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
         {
             _inputPath = value;
             OnPropertyChanged();
-            var fileObject = new[] { RenameService.GetPdfEntries(value) }.FirstOrDefault();
-            PreviewItems = fileObject?.PdfEntries ?? new List<RenameEntry>();
-
-            var now = DateTime.Now;
-            var prevMonth = now.AddMonths(-1);
-            var year = prevMonth.Month == 12 ? prevMonth.Year : now.Year;
-
-            foreach (var item in PreviewItems)
-            {
-                var name = NamingPattern;
-                if (NamingPattern.Contains("YYYY"))
-                {
-                    name = name.Replace("YYYY", year.ToString());
-                }
-                
-                if (NamingPattern.Contains("MM"))
-                {
-                    name = name.Replace("MM", prevMonth.Month.ToString("D2"));
-                }
-                
-                if (NamingPattern.Contains("%FileName%"))
-                {
-                    name = name.Replace("%FileName%", item.NewName);
-                }
-                
-                item.NewName = name;
-            }
+            _recognizedEntries = RenameService.GetPdfEntries(value).PdfEntries;
+            UpdatePreview();
         }
     }
 
@@ -81,6 +57,7 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
         {
             _namingPattern = value;
             OnPropertyChanged();
+            UpdatePreview();
         }
     }
 
@@ -168,11 +145,25 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
 
+    private void UpdatePreview()
+    {
+        PreviewItems = _recognizedEntries
+            .Select(entry => new RenameEntry
+            {
+                OldName = entry.OldName,
+                NewName = string.IsNullOrEmpty(entry.NewName)
+                    ? string.Empty
+                    : RenameService.ApplyNamingPattern(_namingPattern, entry.NewName)
+            })
+            .ToList();
+    }
+
     private void Rename()
     {
         try
         {
-            var result = RenameService.Rename(_inputPath, _outputPath, _deleteSource, _createSubfolder, _previewItems);
+            var result = RenameService.Rename(_inputPath, _outputPath, _deleteSource, _createSubfolder, _namingPattern,
+                _previewItems);
 
             var message = $"Renamed {result.RenamedCount} of {result.TotalCount} file(s).\n" +
                           $"Output folder: {result.TargetDirectory}";

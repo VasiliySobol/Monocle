@@ -1,5 +1,6 @@
 ﻿using System.IO;
 using System.IO.Compression;
+using System.Text.RegularExpressions;
 using RapidPdfReceiptOrganizer.Models;
 using UglyToad.PdfPig;
 
@@ -29,6 +30,14 @@ public static class RenameService
     };
 
     private static readonly List<string> ServiceKeys = new(ServiceNames.Keys);
+
+    private const string YearToken = "YYYY";
+    private const string MonthToken = "MM";
+    private const string FileNameToken = "%FileName%";
+
+    // A standalone 4-digit year / 2-digit month written explicitly in the naming pattern.
+    private static readonly Regex LiteralYearRegex = new(@"(?<!\d)\d{4}(?!\d)");
+    private static readonly Regex LiteralMonthRegex = new(@"(?<!\d)(0[1-9]|1[0-2])(?!\d)");
 
     private static readonly string[] UkrainianMonthNames =
     {
@@ -178,9 +187,11 @@ public static class RenameService
     }
 
     public static RenameResult Rename(string inputPath, string outputPath, bool deleteSource, bool createSubfolder,
-        IEnumerable<RenameEntry> entries)
+        string namingPattern, IEnumerable<RenameEntry> entries)
     {
-        var targetDirectory = createSubfolder ? Path.Combine(outputPath, GetSubfolderName()) : outputPath;
+        var targetDirectory = createSubfolder
+            ? Path.Combine(outputPath, GetSubfolderName(namingPattern))
+            : outputPath;
         Directory.CreateDirectory(targetDirectory);
 
         var newNames = BuildNewNameMap(entries);
@@ -286,13 +297,52 @@ public static class RenameService
         }
     }
 
-    private static string GetSubfolderName()
+    // YYYY / MM tokens resolve to the previous month (and its year), a literal year or month in the pattern wins.
+    public static (int Year, int Month) ResolvePeriod(string pattern)
     {
         var now = DateTime.Now;
         var prevMonth = now.AddMonths(-1);
         var year = prevMonth.Month == 12 ? prevMonth.Year : now.Year;
+        var month = prevMonth.Month;
 
-        return $"{year}.{prevMonth.Month:D2} {UkrainianMonthNames[prevMonth.Month - 1]}";
+        if (!pattern.Contains(YearToken))
+        {
+            var literalYear = LiteralYearRegex.Match(pattern);
+
+            if (literalYear.Success)
+            {
+                year = int.Parse(literalYear.Value);
+            }
+        }
+
+        if (!pattern.Contains(MonthToken))
+        {
+            var literalMonth = LiteralMonthRegex.Match(pattern);
+
+            if (literalMonth.Success)
+            {
+                month = int.Parse(literalMonth.Value);
+            }
+        }
+
+        return (year, month);
+    }
+
+    public static string ApplyNamingPattern(string pattern, string baseName)
+    {
+        var (year, month) = ResolvePeriod(pattern);
+
+        return pattern
+            .Replace(YearToken, year.ToString())
+            .Replace(MonthToken, month.ToString("D2"))
+            .Replace(FileNameToken, baseName);
+    }
+
+    private static string GetSubfolderName(string pattern)
+    {
+        var (year, month) = ResolvePeriod(pattern);
+
+        return $"{year}.{month:D2} {UkrainianMonthNames[month - 1]}";
     }
 
     private static string ToSafeFileName(string name)
