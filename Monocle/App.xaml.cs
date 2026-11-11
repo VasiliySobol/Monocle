@@ -2,7 +2,7 @@
 using System.Data;
 using System.Windows;
 
-namespace RapidPdfReceiptOrganizer;
+namespace Monocle;
 
 /// <summary>
 /// Interaction logic for App.xaml

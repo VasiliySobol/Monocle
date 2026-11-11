@@ -4,13 +4,13 @@ using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
 using Microsoft.Win32;
-using RapidPdfReceiptOrganizer.Commands;
-using RapidPdfReceiptOrganizer.Models;
-using RapidPdfReceiptOrganizer.Services;
+using Monocle.Commands;
+using Monocle.Models;
+using Monocle.Services;
 
-namespace RapidPdfReceiptOrganizer.ViewModels;
+namespace Monocle.ViewModels;
 
-public class RapidPdfReceiptViewModel : INotifyPropertyChanged
+public class MonocleViewModel : INotifyPropertyChanged
 {
     #region Fields
     private bool _deleteSource;
@@ -101,7 +101,7 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
     #endregion
 
     #region Constructors
-    public RapidPdfReceiptViewModel()
+    public MonocleViewModel()
     {
         BrowseInputCommand = new BrowseCommand(BrowseInput);
         BrowseOutputCommand = new BrowseCommand(BrowseOutput);

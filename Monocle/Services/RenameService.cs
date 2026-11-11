@@ -1,10 +1,10 @@
 ﻿using System.IO;
 using System.IO.Compression;
 using System.Text.RegularExpressions;
-using RapidPdfReceiptOrganizer.Models;
+using Monocle.Models;
 using UglyToad.PdfPig;
 
-namespace RapidPdfReceiptOrganizer.Services;
+namespace Monocle.Services;
 
 public static class RenameService
 {

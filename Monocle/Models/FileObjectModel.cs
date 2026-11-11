@@ -1,4 +1,4 @@
-namespace RapidPdfReceiptOrganizer.Models;
+namespace Monocle.Models;
 
 public class FileObjectModel
 {

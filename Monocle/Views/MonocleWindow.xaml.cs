@@ -1,18 +1,18 @@
 using System.Windows;
-using RapidPdfReceiptOrganizer.ViewModels;
+using Monocle.ViewModels;
 
-namespace RapidPdfReceiptOrganizer.Views;
+namespace Monocle.Views;
 
-public partial class RapidPdfReceiptOrganizerWindow : Window
+public partial class MonocleWindow : Window
 {
-    public RapidPdfReceiptOrganizerWindow()
+    public MonocleWindow()
     {
         InitializeComponent();
     }
 
     private void DropZone_Drop(object sender, DragEventArgs e)
     {
-        if (DataContext is not RapidPdfReceiptViewModel vm) return;
+        if (DataContext is not MonocleViewModel vm) return;
         if (e.Data.GetData(DataFormats.FileDrop) is not string[] files || files.Length == 0) return;
 
         vm.DropInputCommand.Execute(files[0]);

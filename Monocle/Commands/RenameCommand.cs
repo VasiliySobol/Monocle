@@ -1,8 +1,8 @@
 using System.Windows.Input;
 
-namespace RapidPdfReceiptOrganizer.Commands;
+namespace Monocle.Commands;
 
-public class BrowseCommand(Action execute, Func<bool>? canExecute = null) : ICommand
+public class RenameCommand(Action execute, Func<bool>? canExecute = null) : ICommand
 {
     public event EventHandler? CanExecuteChanged
     {

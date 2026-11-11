@@ -1,8 +1,8 @@
 using System.Windows.Input;
 
-namespace RapidPdfReceiptOrganizer.Commands;
+namespace Monocle.Commands;
 
-public class ExitCommand(Action execute) : ICommand
+public class DropCommand(Action<string> execute) : ICommand
 {
     public event EventHandler? CanExecuteChanged
     {
@@ -12,5 +12,11 @@ public class ExitCommand(Action execute) : ICommand
 
     public bool CanExecute(object? parameter) => true;
 
-    public void Execute(object? parameter) => execute();
+    public void Execute(object? parameter)
+    {
+        if (parameter is string path)
+        {
+            execute(path);
+        }
+    }
 }
