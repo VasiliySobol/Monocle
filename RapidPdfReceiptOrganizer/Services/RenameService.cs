@@ -183,64 +183,15 @@ public static class RenameService
         var targetDirectory = createSubfolder ? Path.Combine(outputPath, GetSubfolderName()) : outputPath;
         Directory.CreateDirectory(targetDirectory);
 
-        var newNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-
-        foreach (var entry in entries)
-        {
-            if (!string.IsNullOrWhiteSpace(entry.NewName))
-            {
-                newNames[Path.GetFileName(entry.OldName)] = entry.NewName;
-            }
-        }
-
+        var newNames = BuildNewNameMap(entries);
         var isArchive = Path.GetExtension(inputPath).Equals(ZipExtension, StringComparison.OrdinalIgnoreCase);
         var tempDirectory = isArchive ? Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N")) : null;
 
         try
         {
-            string[] sourceFiles;
-
-            if (tempDirectory != null)
-            {
-                Directory.CreateDirectory(tempDirectory);
-                Extract(inputPath, tempDirectory);
-                sourceFiles = Directory.GetFiles(tempDirectory);
-            }
-            else
-            {
-                sourceFiles = new[] { inputPath };
-            }
-
-            var renamedCount = 0;
-
-            foreach (var sourceFile in sourceFiles)
-            {
-                if (!newNames.TryGetValue(Path.GetFileName(sourceFile), out var newName))
-                {
-                    continue;
-                }
-
-                var destination = GetUniquePath(targetDirectory, ToSafeFileName(newName));
-
-                if (isArchive)
-                {
-                    File.Move(sourceFile, destination);
-                }
-                else
-                {
-                    File.Copy(sourceFile, destination);
-                }
-
-                renamedCount++;
-            }
-
-            // Keep the source if some PDFs were not renamed, otherwise they would be lost.
-            var sourceDeleted = deleteSource && renamedCount == sourceFiles.Length;
-
-            if (sourceDeleted)
-            {
-                File.Delete(inputPath);
-            }
+            var sourceFiles = GetSourceFiles(inputPath, tempDirectory);
+            var renamedCount = RenameFiles(sourceFiles, newNames, targetDirectory, move: isArchive);
+            var sourceDeleted = TryDeleteSource(inputPath, deleteSource, renamedCount, sourceFiles.Length);
 
             return new RenameResult
             {
@@ -252,10 +203,86 @@ public static class RenameService
         }
         finally
         {
-            if (tempDirectory != null && Directory.Exists(tempDirectory))
+            DeleteTempDirectory(tempDirectory);
+        }
+    }
+
+    private static Dictionary<string, string> BuildNewNameMap(IEnumerable<RenameEntry> entries)
+    {
+        var newNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var entry in entries)
+        {
+            if (!string.IsNullOrWhiteSpace(entry.NewName))
             {
-                Directory.Delete(tempDirectory, recursive: true);
+                newNames[Path.GetFileName(entry.OldName)] = entry.NewName;
             }
+        }
+
+        return newNames;
+    }
+
+    // For an archive the PDFs are extracted to tempDirectory, a single PDF is used in place.
+    private static string[] GetSourceFiles(string inputPath, string? tempDirectory)
+    {
+        if (tempDirectory == null)
+        {
+            return new[] { inputPath };
+        }
+
+        Directory.CreateDirectory(tempDirectory);
+        Extract(inputPath, tempDirectory);
+
+        return Directory.GetFiles(tempDirectory);
+    }
+
+    private static int RenameFiles(string[] sourceFiles, Dictionary<string, string> newNames, string targetDirectory,
+        bool move)
+    {
+        var renamedCount = 0;
+
+        foreach (var sourceFile in sourceFiles)
+        {
+            if (!newNames.TryGetValue(Path.GetFileName(sourceFile), out var newName))
+            {
+                continue;
+            }
+
+            var destination = GetUniquePath(targetDirectory, ToSafeFileName(newName));
+
+            if (move)
+            {
+                File.Move(sourceFile, destination);
+            }
+            else
+            {
+                File.Copy(sourceFile, destination);
+            }
+
+            renamedCount++;
+        }
+
+        return renamedCount;
+    }
+
+    // Keep the source if some PDFs were not renamed, otherwise they would be lost.
+    private static bool TryDeleteSource(string inputPath, bool deleteSource, int renamedCount, int totalCount)
+    {
+        if (!deleteSource || renamedCount != totalCount)
+        {
+            return false;
+        }
+
+        File.Delete(inputPath);
+
+        return true;
+    }
+
+    private static void DeleteTempDirectory(string? tempDirectory)
+    {
+        if (tempDirectory != null && Directory.Exists(tempDirectory))
+        {
+            Directory.Delete(tempDirectory, recursive: true);
         }
     }
 
