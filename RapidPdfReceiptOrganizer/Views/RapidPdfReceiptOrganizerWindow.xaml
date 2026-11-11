@@ -7,8 +7,8 @@
         xmlns:vm="clr-namespace:RapidPdfReceiptOrganizer.ViewModels"
         mc:Ignorable="d"
         Title="Rapid PDF Receipt Organizer"
-        Height="880" Width="640"
-        MinHeight="880" MinWidth="540"
+        Height="880" Width="690"
+        MinHeight="880" MinWidth="690"
         WindowStartupLocation="CenterScreen"
         Background="#F4F5F7"
         FontFamily="Segoe UI">
