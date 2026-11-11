@@ -177,7 +177,7 @@ public static class RenameService
         }
     }
 
-    public static void Rename(string inputPath, string outputPath, bool deleteSource, bool createSubfolder,
+    public static RenameResult Rename(string inputPath, string outputPath, bool deleteSource, bool createSubfolder,
         IEnumerable<RenameEntry> entries)
     {
         var targetDirectory = createSubfolder ? Path.Combine(outputPath, GetSubfolderName()) : outputPath;
@@ -235,10 +235,20 @@ public static class RenameService
             }
 
             // Keep the source if some PDFs were not renamed, otherwise they would be lost.
-            if (deleteSource && renamedCount == sourceFiles.Length)
+            var sourceDeleted = deleteSource && renamedCount == sourceFiles.Length;
+
+            if (sourceDeleted)
             {
                 File.Delete(inputPath);
             }
+
+            return new RenameResult
+            {
+                RenamedCount = renamedCount,
+                TotalCount = sourceFiles.Length,
+                SourceDeleted = sourceDeleted,
+                TargetDirectory = targetDirectory
+            };
         }
         finally
         {

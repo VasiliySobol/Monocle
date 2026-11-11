@@ -170,7 +170,32 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
 
     private void Rename()
     {
-        RenameService.Rename(_inputPath, _outputPath, _deleteSource, _createSubfolder, _previewItems);
+        try
+        {
+            var result = RenameService.Rename(_inputPath, _outputPath, _deleteSource, _createSubfolder, _previewItems);
+
+            var message = $"Renamed {result.RenamedCount} of {result.TotalCount} file(s).\n" +
+                          $"Output folder: {result.TargetDirectory}";
+
+            if (result.RenamedCount < result.TotalCount)
+            {
+                message += "\nSome files were not recognized and were skipped.";
+            }
+
+            if (_deleteSource)
+            {
+                message += result.SourceDeleted
+                    ? "\nThe source file was deleted."
+                    : "\nThe source file was kept because not all files were renamed.";
+            }
+
+            var icon = result.RenamedCount == result.TotalCount ? MessageBoxImage.Information : MessageBoxImage.Warning;
+            MessageBox.Show(message, "Rename result", MessageBoxButton.OK, icon);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show($"Rename failed:\n{ex.Message}", "Rename result", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     private bool CanRename()
