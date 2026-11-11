@@ -33,7 +33,9 @@ public static class RenameService
 
     private const string YearToken = "YYYY";
     private const string MonthToken = "MM";
-    private const string FileNameToken = "%FileName%";
+
+    // Only the date part is allowed in the naming pattern: tokens, digits and simple separators.
+    private static readonly Regex InvalidPatternCharsRegex = new(@"[^YM0-9.\-_ ]");
 
     // A standalone 4-digit year / 2-digit month written explicitly in the naming pattern.
     private static readonly Regex LiteralYearRegex = new(@"(?<!\d)\d{4}(?!\d)");
@@ -332,10 +334,18 @@ public static class RenameService
     {
         var (year, month) = ResolvePeriod(pattern);
 
-        return pattern
+        var datePart = pattern
             .Replace(YearToken, year.ToString())
             .Replace(MonthToken, month.ToString("D2"))
-            .Replace(FileNameToken, baseName);
+            .Trim();
+
+        return string.IsNullOrEmpty(datePart) ? baseName : $"{datePart} {baseName}";
+    }
+
+    // The pattern describes the date part only, so everything else is dropped.
+    public static string SanitizeNamingPattern(string pattern)
+    {
+        return InvalidPatternCharsRegex.Replace(pattern.ToUpperInvariant(), string.Empty);
     }
 
     private static string GetSubfolderName(string pattern)

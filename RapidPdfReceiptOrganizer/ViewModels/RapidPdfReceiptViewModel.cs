@@ -18,7 +18,7 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
 
     private string _inputPath = string.Empty;
     private string _outputPath = string.Empty;
-    private string _namingPattern = "YYYY.MM %FileName%";
+    private string _namingPattern = "YYYY.MM";
     private List<RenameEntry> _recognizedEntries = new List<RenameEntry>();
     private List<RenameEntry> _previewItems = new();
     #endregion
@@ -55,7 +55,7 @@ public class RapidPdfReceiptViewModel : INotifyPropertyChanged
         get => _namingPattern;
         set
         {
-            _namingPattern = value;
+            _namingPattern = RenameService.SanitizeNamingPattern(value);
             OnPropertyChanged();
             UpdatePreview();
         }
