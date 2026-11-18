@@ -11,7 +11,7 @@ public static class RenameService
     private const string ZipExtension = ".zip";
     private const string PdfExtension = ".pdf";
 
-    private static readonly string MonthGenitiveAlternatives = string.Join("|", UkrainianMonths.Genitive);
+    private static readonly string MonthGenitiveAlternatives = string.Join("|", UkrainianMonthsService.Genitive);
 
     private const RegexOptions PeriodRegexOptions = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
 
@@ -97,7 +97,7 @@ public static class RenameService
     {
         foreach (var page in document.GetPages())
         {
-            var serviceName = ServiceRecognizer.Recognize(page.Text);
+            var serviceName = ServiceRecognitionService.Recognize(page.Text);
 
             if (serviceName != null)
             {
@@ -133,7 +133,7 @@ public static class RenameService
         var monthValue = match.Groups["month"].Value;
         var month = int.TryParse(monthValue, out var numericMonth)
             ? numericMonth
-            : UkrainianMonths.FromGenitive(monthValue);
+            : UkrainianMonthsService.FromGenitive(monthValue);
 
         return new DateOnly(int.Parse(match.Groups["year"].Value), month, 1);
     }
@@ -231,7 +231,7 @@ public static class RenameService
         string namingPattern, IReadOnlyCollection<RenameEntry> entries)
     {
         var targetDirectory = createSubfolder
-            ? Path.Combine(outputPath, NamingPatternFormatter.GetSubfolderName(namingPattern, GetCommonPeriod(entries)))
+            ? Path.Combine(outputPath, NamingPatternService.GetSubfolderName(namingPattern, GetCommonPeriod(entries)))
             : outputPath;
         Directory.CreateDirectory(targetDirectory);
 

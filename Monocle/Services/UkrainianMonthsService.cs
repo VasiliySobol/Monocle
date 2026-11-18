@@ -1,6 +1,6 @@
 namespace Monocle.Services;
 
-public static class UkrainianMonths
+public static class UkrainianMonthsService
 {
     private static readonly string[] NominativeNames =
     [

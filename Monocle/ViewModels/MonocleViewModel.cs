@@ -55,7 +55,7 @@ public class MonocleViewModel : INotifyPropertyChanged
         get => _namingPattern;
         set
         {
-            _namingPattern = NamingPatternFormatter.Sanitize(value);
+            _namingPattern = NamingPatternService.Sanitize(value);
             OnPropertyChanged();
             UpdatePreview();
         }
@@ -153,7 +153,7 @@ public class MonocleViewModel : INotifyPropertyChanged
                 OldName = entry.OldName,
                 NewName = string.IsNullOrEmpty(entry.NewName)
                     ? string.Empty
-                    : NamingPatternFormatter.Apply(_namingPattern, entry.NewName, entry.Period),
+                    : NamingPatternService.Apply(_namingPattern, entry.NewName, entry.Period),
                 Period = entry.Period
             })
             .ToList();

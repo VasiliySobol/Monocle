@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace Monocle.Services;
 
-public static partial class NamingPatternFormatter
+public static partial class NamingPatternService
 {
     private const string YearToken = "YYYY";
     private const string MonthToken = "MM";
@@ -40,7 +40,7 @@ public static partial class NamingPatternFormatter
     {
         var (year, month) = ResolvePeriod(pattern, period);
 
-        return $"{year}.{month:D2} {UkrainianMonths.GetName(month)}";
+        return $"{year}.{month:D2} {UkrainianMonthsService.GetName(month)}";
     }
 
     // YYYY / MM tokens resolve to the receipt period, or to the previous month (and its year) when the receipt

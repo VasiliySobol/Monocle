@@ -1,6 +1,6 @@
 namespace Monocle.Services;
 
-public static class ServiceRecognizer
+public static class ServiceRecognitionService
 {
     // A receipt may contain several keys, so the order matters: the first matching key wins.
     private static readonly (string Key, string ServiceName)[] ServiceNames =
