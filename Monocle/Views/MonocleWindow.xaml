@@ -220,7 +220,7 @@
         <StackPanel Grid.Row="0" Margin="0,0,0,18">
             <TextBlock Text="Monocle" FontSize="22" FontWeight="Bold"
                        Foreground="{StaticResource Ink}"/>
-            <TextBlock Text="Rename bank receipt PDF files from a ZIP archive or individual file selection according to the transaction date"
+            <TextBlock Text="Rename Monobank receipt PDF files from a ZIP archive or individual file selection according to the transaction date"
                        FontSize="13" Foreground="{StaticResource Muted}" Margin="0,2,0,0"/>
         </StackPanel>
 
