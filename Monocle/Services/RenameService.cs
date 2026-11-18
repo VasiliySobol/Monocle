@@ -57,6 +57,42 @@ public static class RenameService
         "Грудень"
     };
 
+    // Receipts write the period with the month name in the genitive case: "червня 2026".
+    private static readonly string[] UkrainianMonthGenitiveNames =
+    {
+        "січня",
+        "лютого",
+        "березня",
+        "квітня",
+        "травня",
+        "червня",
+        "липня",
+        "серпня",
+        "вересня",
+        "жовтня",
+        "листопада",
+        "грудня"
+    };
+
+    private static readonly string MonthGenitiveAlternatives = string.Join("|", UkrainianMonthGenitiveNames);
+
+    private const RegexOptions PeriodRegexOptions = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
+
+    // Electricity: "01 квітня 2026 - 30 квітня 2026", the period is the month of the start date.
+    private static readonly Regex DateRangePeriodRegex = new(
+        $@"\d{{1,2}}\s*(?<month>{MonthGenitiveAlternatives})\s*(?<year>\d{{4}})\s*[-–—]\s*\d{{1,2}}\s*(?:{MonthGenitiveAlternatives})\s*\d{{4}}",
+        PeriodRegexOptions);
+
+    // Rent: "період 03.2026" (or "период 03.2026").
+    private static readonly Regex NumericPeriodRegex = new(
+        @"пер[іи]од\D{0,20}?(?<month>0[1-9]|1[0-2])\.(?<year>\d{4})",
+        PeriodRegexOptions);
+
+    // Other utilities: "червня 2026". A day number in front means a date, not a period.
+    private static readonly Regex MonthNamePeriodRegex = new(
+        $@"(?<!\d\s*)(?<month>{MonthGenitiveAlternatives})\s*(?<year>\d{{4}})",
+        PeriodRegexOptions);
+
     public static FileObjectModel GetPdfEntries(string input)
     {
         if (!IsValidPath(input))
@@ -137,6 +173,75 @@ public static class RenameService
         return null;
     }
 
+    private static DateOnly? GetReceiptPeriod(PdfDocument document)
+    {
+        var text = string.Join("\n", document.GetPages().Select(page => page.Text));
+
+        // The most specific formats go first, so a date range is not taken for a bare "month year".
+        var match = DateRangePeriodRegex.Match(text);
+
+        if (!match.Success)
+        {
+            match = NumericPeriodRegex.Match(text);
+        }
+
+        if (!match.Success)
+        {
+            match = MonthNamePeriodRegex.Match(text);
+        }
+
+        if (!match.Success)
+        {
+            return null;
+        }
+
+        var monthValue = match.Groups["month"].Value;
+        var month = int.TryParse(monthValue, out var numericMonth)
+            ? numericMonth
+            : Array.FindIndex(UkrainianMonthGenitiveNames,
+                name => name.Equals(monthValue, StringComparison.OrdinalIgnoreCase)) + 1;
+
+        return new DateOnly(int.Parse(match.Groups["year"].Value), month, 1);
+    }
+
+    private static RenameEntry CreateRenameEntry(string oldName, PdfDocument document)
+    {
+        return new RenameEntry
+        {
+            OldName = oldName,
+            NewName = GetNewPotentialPdfName(document) ?? string.Empty,
+            Period = GetReceiptPeriod(document)
+        };
+    }
+
+    // The period of the receipts that have one, if it is the same for all of them.
+    public static DateOnly? GetCommonPeriod(IEnumerable<RenameEntry> entries)
+    {
+        var periods = entries
+            .Where(entry => entry.Period.HasValue)
+            .Select(entry => entry.Period!.Value)
+            .Distinct()
+            .ToList();
+
+        return periods.Count == 1 ? periods[0] : null;
+    }
+
+    // Some receipts (e.g. Dniprovodokanal service) do not mention the period, they take the common one.
+    private static void FillMissingPeriods(List<RenameEntry> entries)
+    {
+        var commonPeriod = GetCommonPeriod(entries);
+
+        if (commonPeriod == null)
+        {
+            return;
+        }
+
+        foreach (var entry in entries.Where(entry => entry.Period == null))
+        {
+            entry.Period = commonPeriod;
+        }
+    }
+
     public static List<RenameEntry> GetRenameEntryListDirectly(string input)
     {
         var result = new List<RenameEntry>();
@@ -144,7 +249,7 @@ public static class RenameService
         try
         {
             using var document = PdfDocument.Open(input);
-            result.Add(new RenameEntry { OldName = input, NewName = GetNewPotentialPdfName(document) ?? string.Empty });
+            result.Add(CreateRenameEntry(input, document));
         }
         catch
         {
@@ -175,10 +280,10 @@ public static class RenameService
                 buffer.Position = 0;
 
                 using var document = PdfDocument.Open(buffer);
-                var newName = GetNewPotentialPdfName(document);
-
-                result.Add(new RenameEntry { OldName = entry.FullName, NewName = newName ?? string.Empty });
+                result.Add(CreateRenameEntry(entry.FullName, document));
             }
+
+            FillMissingPeriods(result);
 
             return result;
         }
@@ -189,10 +294,10 @@ public static class RenameService
     }
 
     public static RenameResult Rename(string inputPath, string outputPath, bool deleteSource, bool createSubfolder,
-        string namingPattern, IEnumerable<RenameEntry> entries)
+        string namingPattern, IReadOnlyCollection<RenameEntry> entries)
     {
         var targetDirectory = createSubfolder
-            ? Path.Combine(outputPath, GetSubfolderName(namingPattern))
+            ? Path.Combine(outputPath, GetSubfolderName(namingPattern, GetCommonPeriod(entries)))
             : outputPath;
         Directory.CreateDirectory(targetDirectory);
 
@@ -299,13 +404,13 @@ public static class RenameService
         }
     }
 
-    // YYYY / MM tokens resolve to the previous month (and its year), a literal year or month in the pattern wins.
-    public static (int Year, int Month) ResolvePeriod(string pattern)
+    // YYYY / MM tokens resolve to the receipt period, or to the previous month (and its year) when the receipt
+    // has none. A literal year or month in the pattern wins.
+    public static (int Year, int Month) ResolvePeriod(string pattern, DateOnly? period)
     {
-        var now = DateTime.Now;
-        var prevMonth = now.AddMonths(-1);
-        var year = prevMonth.Month == 12 ? prevMonth.Year : now.Year;
-        var month = prevMonth.Month;
+        var prevMonth = DateTime.Now.AddMonths(-1);
+        var year = period?.Year ?? prevMonth.Year;
+        var month = period?.Month ?? prevMonth.Month;
 
         if (!pattern.Contains(YearToken))
         {
@@ -330,9 +435,9 @@ public static class RenameService
         return (year, month);
     }
 
-    public static string ApplyNamingPattern(string pattern, string baseName)
+    public static string ApplyNamingPattern(string pattern, string baseName, DateOnly? period)
     {
-        var (year, month) = ResolvePeriod(pattern);
+        var (year, month) = ResolvePeriod(pattern, period);
 
         var datePart = pattern
             .Replace(YearToken, year.ToString())
@@ -348,9 +453,9 @@ public static class RenameService
         return InvalidPatternCharsRegex.Replace(pattern.ToUpperInvariant(), string.Empty);
     }
 
-    private static string GetSubfolderName(string pattern)
+    private static string GetSubfolderName(string pattern, DateOnly? period)
     {
-        var (year, month) = ResolvePeriod(pattern);
+        var (year, month) = ResolvePeriod(pattern, period);
 
         return $"{year}.{month:D2} {UkrainianMonthNames[month - 1]}";
     }
