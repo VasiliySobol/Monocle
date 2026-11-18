@@ -11,70 +11,7 @@ public static class RenameService
     private const string ZipExtension = ".zip";
     private const string PdfExtension = ".pdf";
 
-    private static readonly Dictionary<string, string> ServiceNames = new()
-    {
-        { "КП ДНІПРОВОДОКАНАЛ(ОБСЛУГОВУВАННЯ)", "Абонентське обслуговування Дніпроводоканал" },
-        { "КП ТЕПЛОЕНЕРГО ДМР(ОБСЛУГОВУВАННЯ)", "Абонентське обслуговування Теплоенерго" },
-        { "За вивіз сміття", "Вивіз сміття" },
-        { "КП ЖИЛСЕРВІС-5 ДМР (СМІТТЯ)", "Вивіз сміття" },
-        { "За воду та каналізацію", "Вода та каналізація" },
-        { "Доставка газу", "Газ (доставка)" },
-        { "Газорозпод.мер.", "Газ (доставка)" },
-        { "Плата за спожитий газ", "Газ" },
-        { "Нафтогаз України", "Газ" },
-        { "За електроенергію", "Електроенергія" },
-        { "Дніпровський міський енергоофіс", "Електроенергія" },
-        { "Квартплата", "Квартплата" },
-        { "ОСББ 33 квартал", "Квартплата" },
-        { "За опалення та гарячу воду", "Опалення та гаряча вода" }
-    };
-
-    private static readonly List<string> ServiceKeys = new(ServiceNames.Keys);
-
-    private const string YearToken = "YYYY";
-    private const string MonthToken = "MM";
-
-    // Only the date part is allowed in the naming pattern: tokens, digits and simple separators.
-    private static readonly Regex InvalidPatternCharsRegex = new(@"[^YM0-9.\-_ ]");
-
-    // A standalone 4-digit year / 2-digit month written explicitly in the naming pattern.
-    private static readonly Regex LiteralYearRegex = new(@"(?<!\d)\d{4}(?!\d)");
-    private static readonly Regex LiteralMonthRegex = new(@"(?<!\d)(0[1-9]|1[0-2])(?!\d)");
-
-    private static readonly string[] UkrainianMonthNames =
-    {
-        "Січень",
-        "Лютий",
-        "Березень",
-        "Квітень",
-        "Травень",
-        "Червень",
-        "Липень",
-        "Серпень",
-        "Вересень",
-        "Жовтень",
-        "Листопад",
-        "Грудень"
-    };
-
-    // Receipts write the period with the month name in the genitive case: "червня 2026".
-    private static readonly string[] UkrainianMonthGenitiveNames =
-    {
-        "січня",
-        "лютого",
-        "березня",
-        "квітня",
-        "травня",
-        "червня",
-        "липня",
-        "серпня",
-        "вересня",
-        "жовтня",
-        "листопада",
-        "грудня"
-    };
-
-    private static readonly string MonthGenitiveAlternatives = string.Join("|", UkrainianMonthGenitiveNames);
+    private static readonly string MonthGenitiveAlternatives = string.Join("|", UkrainianMonths.Genitive);
 
     private const RegexOptions PeriodRegexOptions = RegexOptions.IgnoreCase | RegexOptions.CultureInvariant;
 
@@ -160,13 +97,11 @@ public static class RenameService
     {
         foreach (var page in document.GetPages())
         {
-            var text = page.Text;
+            var serviceName = ServiceRecognizer.Recognize(page.Text);
 
-            var match = ServiceKeys.FirstOrDefault(key => text.Contains(key, StringComparison.OrdinalIgnoreCase));
-
-            if (match != null)
+            if (serviceName != null)
             {
-                return ServiceNames[match] + PdfExtension;
+                return serviceName + PdfExtension;
             }
         }
 
@@ -198,8 +133,7 @@ public static class RenameService
         var monthValue = match.Groups["month"].Value;
         var month = int.TryParse(monthValue, out var numericMonth)
             ? numericMonth
-            : Array.FindIndex(UkrainianMonthGenitiveNames,
-                name => name.Equals(monthValue, StringComparison.OrdinalIgnoreCase)) + 1;
+            : UkrainianMonths.FromGenitive(monthValue);
 
         return new DateOnly(int.Parse(match.Groups["year"].Value), month, 1);
     }
@@ -297,7 +231,7 @@ public static class RenameService
         string namingPattern, IReadOnlyCollection<RenameEntry> entries)
     {
         var targetDirectory = createSubfolder
-            ? Path.Combine(outputPath, GetSubfolderName(namingPattern, GetCommonPeriod(entries)))
+            ? Path.Combine(outputPath, NamingPatternFormatter.GetSubfolderName(namingPattern, GetCommonPeriod(entries)))
             : outputPath;
         Directory.CreateDirectory(targetDirectory);
 
@@ -402,62 +336,6 @@ public static class RenameService
         {
             Directory.Delete(tempDirectory, recursive: true);
         }
-    }
-
-    // YYYY / MM tokens resolve to the receipt period, or to the previous month (and its year) when the receipt
-    // has none. A literal year or month in the pattern wins.
-    public static (int Year, int Month) ResolvePeriod(string pattern, DateOnly? period)
-    {
-        var prevMonth = DateTime.Now.AddMonths(-1);
-        var year = period?.Year ?? prevMonth.Year;
-        var month = period?.Month ?? prevMonth.Month;
-
-        if (!pattern.Contains(YearToken))
-        {
-            var literalYear = LiteralYearRegex.Match(pattern);
-
-            if (literalYear.Success)
-            {
-                year = int.Parse(literalYear.Value);
-            }
-        }
-
-        if (!pattern.Contains(MonthToken))
-        {
-            var literalMonth = LiteralMonthRegex.Match(pattern);
-
-            if (literalMonth.Success)
-            {
-                month = int.Parse(literalMonth.Value);
-            }
-        }
-
-        return (year, month);
-    }
-
-    public static string ApplyNamingPattern(string pattern, string baseName, DateOnly? period)
-    {
-        var (year, month) = ResolvePeriod(pattern, period);
-
-        var datePart = pattern
-            .Replace(YearToken, year.ToString())
-            .Replace(MonthToken, month.ToString("D2"))
-            .Trim();
-
-        return string.IsNullOrEmpty(datePart) ? baseName : $"{datePart} {baseName}";
-    }
-
-    // The pattern describes the date part only, so everything else is dropped.
-    public static string SanitizeNamingPattern(string pattern)
-    {
-        return InvalidPatternCharsRegex.Replace(pattern.ToUpperInvariant(), string.Empty);
-    }
-
-    private static string GetSubfolderName(string pattern, DateOnly? period)
-    {
-        var (year, month) = ResolvePeriod(pattern, period);
-
-        return $"{year}.{month:D2} {UkrainianMonthNames[month - 1]}";
     }
 
     private static string ToSafeFileName(string name)
