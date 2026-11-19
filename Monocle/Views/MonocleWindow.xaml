@@ -303,7 +303,7 @@
             <TextBlock Text="DATE RENAMING PATTERN" Style="{StaticResource Label}"/>
             <TextBox x:Name="PatternBox" Style="{StaticResource Input}"
                      Text="{Binding NamingPattern, UpdateSourceTrigger=PropertyChanged}"/>
-            <TextBlock Text="Date part of the file name; the receipt purpose is added automatically. YYYY is replaced with the current year, MM - with the previous month. If the previous month is December, the previous year is used. A year and/or month can also be written explicitly"
+            <TextBlock Text="Date part of the file name; the receipt purpose is added automatically. YYYY and MM are replaced with the year and month of the billing period stated in the receipt. A receipt without a period takes the period shared by the other receipts, otherwise the previous month is used. A year and/or month can also be written explicitly"
                        FontSize="11" Foreground="{StaticResource Muted}" Margin="2,5,0,0" TextWrapping="Wrap"/>
         </StackPanel>
 
