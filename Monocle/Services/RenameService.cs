@@ -1,58 +1,45 @@
 ﻿using System.IO;
 using System.IO.Compression;
 using Monocle.Models;
-using UglyToad.PdfPig;
 
 namespace Monocle.Services;
 
 public static class RenameService
 {
-    private const string ZipExtension = ".zip";
-    private const string PdfExtension = ".pdf";
+    private const string PdfExtension = ReceiptSourceService.PdfExtension;
 
     public static FileObjectModel GetPdfEntries(string input)
     {
-        if (!IsValidPath(input))
+        if (!ReceiptSourceService.IsSupported(input))
         {
             return new FileObjectModel();
         }
 
-        switch (Path.GetExtension(input).ToLowerInvariant())
+        var entries = ReceiptSourceService.Read(input).Select(CreateRenameEntry).ToList();
+        ReceiptPeriodService.FillMissingPeriods(entries);
+
+        return new FileObjectModel
         {
-            case ZipExtension:
-            {
-                return new FileObjectModel
-                {
-                    FilePath = input,
-                    PdfEntries = GetRenameEntryListArchived(input)
-                };
-            }
-            case PdfExtension:
-            {
-                return new FileObjectModel
-                {
-                    FilePath = input,
-                    PdfEntries = GetRenameEntryListDirectly(input)
-                };
-            }
-            default:
-            {
-                return new FileObjectModel();
-            }
-        }
+            FilePath = input,
+            PdfEntries = entries
+        };
     }
 
-    public static bool IsValidPath(string inputPath)
+    private static RenameEntry CreateRenameEntry(ReceiptDocument receipt)
     {
-        if (string.IsNullOrWhiteSpace(inputPath) || !File.Exists(inputPath))
+        if (receipt.Text == null)
         {
-            return false;
+            return new RenameEntry { OldName = receipt.Name };
         }
 
-        var fileExtension = Path.GetExtension(inputPath);
+        var serviceName = ServiceRecognitionService.Recognize(receipt.Text);
 
-        return fileExtension.Equals(ZipExtension, StringComparison.OrdinalIgnoreCase) ||
-               fileExtension.Equals(PdfExtension, StringComparison.OrdinalIgnoreCase);
+        return new RenameEntry
+        {
+            OldName = receipt.Name,
+            NewName = serviceName == null ? string.Empty : serviceName + PdfExtension,
+            Period = ReceiptPeriodService.Parse(receipt.Text)
+        };
     }
 
     public static void Extract(string input, string output)
@@ -73,82 +60,6 @@ public static class RenameService
         }
     }
 
-    private static string? GetNewPotentialPdfName(PdfDocument document)
-    {
-        foreach (var page in document.GetPages())
-        {
-            var serviceName = ServiceRecognitionService.Recognize(page.Text);
-
-            if (serviceName != null)
-            {
-                return serviceName + PdfExtension;
-            }
-        }
-
-        return null;
-    }
-
-    private static RenameEntry CreateRenameEntry(string oldName, PdfDocument document)
-    {
-        return new RenameEntry
-        {
-            OldName = oldName,
-            NewName = GetNewPotentialPdfName(document) ?? string.Empty,
-            Period = ReceiptPeriodService.Parse(string.Join("\n", document.GetPages().Select(page => page.Text)))
-        };
-    }
-
-    public static List<RenameEntry> GetRenameEntryListDirectly(string input)
-    {
-        var result = new List<RenameEntry>();
-
-        try
-        {
-            using var document = PdfDocument.Open(input);
-            result.Add(CreateRenameEntry(input, document));
-        }
-        catch
-        {
-            result.Add(new RenameEntry { OldName = input, NewName = string.Empty });
-        }
-
-        return result;
-    }
-
-    public static List<RenameEntry> GetRenameEntryListArchived(string archivePath)
-    {
-        var result = new List<RenameEntry>();
-
-        try
-        {
-            using var archive = ZipFile.OpenRead(archivePath);
-
-            foreach (var entry in archive.Entries)
-            {
-                if (!entry.FullName.EndsWith(PdfExtension, StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-
-                using var entryStream = entry.Open();
-                using var buffer = new MemoryStream();
-                entryStream.CopyTo(buffer);
-                buffer.Position = 0;
-
-                using var document = PdfDocument.Open(buffer);
-                result.Add(CreateRenameEntry(entry.FullName, document));
-            }
-
-            ReceiptPeriodService.FillMissingPeriods(result);
-
-            return result;
-        }
-        catch
-        {
-            return result;
-        }
-    }
-
     public static RenameResult Rename(string inputPath, string outputPath, bool deleteSource, bool createSubfolder,
         string namingPattern, IReadOnlyCollection<RenameEntry> entries)
     {
@@ -158,7 +69,7 @@ public static class RenameService
         Directory.CreateDirectory(targetDirectory);
 
         var newNames = BuildNewNameMap(entries);
-        var isArchive = Path.GetExtension(inputPath).Equals(ZipExtension, StringComparison.OrdinalIgnoreCase);
+        var isArchive = ReceiptSourceService.IsArchive(inputPath);
         var tempDirectory = isArchive ? Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N")) : null;
 
         try

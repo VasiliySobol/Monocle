@@ -192,7 +192,7 @@ public class MonocleViewModel : INotifyPropertyChanged
 
     private bool CanRename()
     {
-        return RenameService.IsValidPath(_inputPath) && Directory.Exists(_outputPath);
+        return ReceiptSourceService.IsSupported(_inputPath) && Directory.Exists(_outputPath);
     }
 
     private void Exit()
