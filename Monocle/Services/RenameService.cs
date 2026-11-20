@@ -8,21 +8,12 @@ public static class RenameService
 {
     private const string PdfExtension = ReceiptSourceService.PdfExtension;
 
-    public static FileObjectModel GetPdfEntries(string input)
+    public static List<RenameEntry> GetRenameEntries(string input)
     {
-        if (!ReceiptSourceService.IsSupported(input))
-        {
-            return new FileObjectModel();
-        }
-
         var entries = ReceiptSourceService.Read(input).Select(CreateRenameEntry).ToList();
         ReceiptPeriodService.FillMissingPeriods(entries);
 
-        return new FileObjectModel
-        {
-            FilePath = input,
-            PdfEntries = entries
-        };
+        return entries;
     }
 
     private static RenameEntry CreateRenameEntry(ReceiptDocument receipt)

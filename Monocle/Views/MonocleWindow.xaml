@@ -198,7 +198,7 @@
           BorderThickness="0,0,0,1" Padding="4,2" FontSize="12">
         <MenuItem Header="_File">
             <MenuItem x:Name="OpenMenuItem"
-                      Header="Open ZIP or PDFs"
+                      Header="Open ZIP or PDF"
                       InputGestureText="Ctrl+O"
                       Command="{Binding BrowseInputCommand}"/>
             <Separator/>
@@ -220,13 +220,13 @@
         <StackPanel Grid.Row="0" Margin="0,0,0,18">
             <TextBlock Text="Monocle" FontSize="22" FontWeight="Bold"
                        Foreground="{StaticResource Ink}"/>
-            <TextBlock Text="Rename Monobank receipt PDF files from a ZIP archive or individual file selection according to the transaction date"
+            <TextBlock Text="Rename Monobank receipt PDF files from a ZIP archive or a single PDF file according to the billing period"
                        FontSize="13" Foreground="{StaticResource Muted}" Margin="0,2,0,0"/>
         </StackPanel>
 
         <!-- ===== Input path ===== -->
         <StackPanel Grid.Row="1" Margin="0,0,0,16">
-            <TextBlock Text="INPUT (ZIP OR PDF FILES)" Style="{StaticResource Label}"/>
+            <TextBlock Text="INPUT (ZIP OR PDF FILE)" Style="{StaticResource Label}"/>
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -272,7 +272,7 @@
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                 <TextBlock Text="&#x2913;" FontSize="30" Foreground="{StaticResource Accent}"
                            HorizontalAlignment="Center"/>
-                <TextBlock Text="Drop a ZIP archive or PDF files here"
+                <TextBlock Text="Drop a ZIP archive or PDF file here"
                            FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Ink}"
                            HorizontalAlignment="Center" Margin="0,8,0,0"/>
                 <TextBlock Text="or use Browse above"
@@ -357,7 +357,7 @@
             <CheckBox x:Name="DeleteSourceCheck"
                       Style="{StaticResource Check}"
                       IsChecked="{Binding DeleteSource}"
-                      Content="Delete the original ZIP archive / source files after processing"/>
+                      Content="Delete the original ZIP archive / source file after processing"/>
             <CheckBox x:Name="CreateSubfolderCheck"
                       Style="{StaticResource Check}"
                       IsChecked="{Binding CreateSubfolder}"

@@ -35,7 +35,7 @@ public class MonocleViewModel : INotifyPropertyChanged
         {
             _inputPath = value;
             OnPropertyChanged();
-            _recognizedEntries = RenameService.GetPdfEntries(value).PdfEntries;
+            _recognizedEntries = RenameService.GetRenameEntries(value);
             UpdatePreview();
         }
     }
@@ -116,9 +116,8 @@ public class MonocleViewModel : INotifyPropertyChanged
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Select ZIP archive or PDF files",
-            Filter = "Supported files (*.zip;*.pdf)|*.zip;*.pdf|ZIP archives (*.zip)|*.zip|PDF files (*.pdf)|*.pdf",
-            Multiselect = true
+            Title = "Select ZIP archive or PDF file",
+            Filter = "Supported files (*.zip;*.pdf)|*.zip;*.pdf|ZIP archives (*.zip)|*.zip|PDF files (*.pdf)|*.pdf"
         };
 
         if (dialog.ShowDialog() == true)
