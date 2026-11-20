@@ -19,8 +19,8 @@ public class MonocleViewModel : INotifyPropertyChanged
     private string _inputPath = string.Empty;
     private string _outputPath = string.Empty;
     private string _namingPattern = "YYYY.MM";
-    private List<RenameEntry> _recognizedEntries = new List<RenameEntry>();
-    private List<RenameEntry> _previewItems = new();
+    private List<RenameEntry> _recognizedEntries = [];
+    private List<RenameEntry> _previewItems = [];
     #endregion
 
     #region Events
@@ -176,9 +176,18 @@ public class MonocleViewModel : INotifyPropertyChanged
 
             if (_deleteSource)
             {
-                message += result.SourceDeleted
-                    ? "\nThe source file was deleted."
-                    : "\nThe source file was kept because not all files were renamed.";
+                if (result.SourceDeleted)
+                {
+                    message += "\nThe source file was deleted.";
+                }
+                else if (result.RenamedCount < result.TotalCount)
+                {
+                    message += "\nThe source file was kept because not all files were renamed.";
+                }
+                else if (result.SourceHasOtherFiles)
+                {
+                    message += "\nThe source file was kept because it contains files other than PDF.";
+                }
             }
 
             var icon = result.RenamedCount == result.TotalCount ? MessageBoxImage.Information : MessageBoxImage.Warning;

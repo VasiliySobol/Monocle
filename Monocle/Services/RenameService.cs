@@ -42,24 +42,8 @@ public static class RenameService
         };
     }
 
-    public static void Extract(string input, string output)
-    {
-        using var archive = ZipFile.OpenRead(input);
-
-        foreach (var entry in archive.Entries)
-        {
-            if (!entry.FullName.EndsWith(PdfExtension, StringComparison.OrdinalIgnoreCase))
-            {
-                continue;
-            }
-
-            var fileName = Path.GetFileName(entry.FullName);
-            var destination = Path.Combine(output, fileName);
-
-            entry.ExtractToFile(destination, overwrite: true);
-        }
-    }
-
+    // TotalCount is the number of receipts shown in the preview, not what ended up on disk,
+    // so a receipt lost on the way keeps the source from being deleted.
     public static RenameResult Rename(string inputPath, string outputPath, bool deleteSource, bool createSubfolder,
         string namingPattern, IReadOnlyCollection<RenameEntry> entries)
     {
@@ -68,86 +52,62 @@ public static class RenameService
             : outputPath;
         Directory.CreateDirectory(targetDirectory);
 
-        var newNames = BuildNewNameMap(entries);
-        var isArchive = ReceiptSourceService.IsArchive(inputPath);
-        var tempDirectory = isArchive ? Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N")) : null;
+        var (renamedCount, hasOtherFiles) = ReceiptSourceService.IsArchive(inputPath)
+            ? WriteFromArchive(inputPath, entries, targetDirectory)
+            : (WriteSinglePdf(inputPath, entries, targetDirectory), false);
 
-        try
-        {
-            var sourceFiles = GetSourceFiles(inputPath, tempDirectory);
-            var renamedCount = RenameFiles(sourceFiles, newNames, targetDirectory, move: isArchive);
-            var sourceDeleted = TryDeleteSource(inputPath, deleteSource, renamedCount, sourceFiles.Length);
+        var sourceDeleted = TryDeleteSource(inputPath, deleteSource && !hasOtherFiles, renamedCount, entries.Count);
 
-            return new RenameResult
-            {
-                RenamedCount = renamedCount,
-                TotalCount = sourceFiles.Length,
-                SourceDeleted = sourceDeleted,
-                TargetDirectory = targetDirectory
-            };
-        }
-        finally
+        return new RenameResult
         {
-            DeleteTempDirectory(tempDirectory);
-        }
+            RenamedCount = renamedCount,
+            TotalCount = entries.Count,
+            SourceDeleted = sourceDeleted,
+            SourceHasOtherFiles = hasOtherFiles,
+            TargetDirectory = targetDirectory
+        };
     }
 
-    private static Dictionary<string, string> BuildNewNameMap(IEnumerable<RenameEntry> entries)
+    // Entries are matched by their full path inside the archive, so equally named PDFs in different folders
+    // do not overwrite each other.
+    private static (int RenamedCount, bool HasOtherFiles) WriteFromArchive(string archivePath,
+        IEnumerable<RenameEntry> entries, string targetDirectory)
     {
-        var newNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-
-        foreach (var entry in entries)
-        {
-            if (!string.IsNullOrWhiteSpace(entry.NewName))
-            {
-                newNames[Path.GetFileName(entry.OldName)] = entry.NewName;
-            }
-        }
-
-        return newNames;
-    }
-
-    // For an archive the PDFs are extracted to tempDirectory, a single PDF is used in place.
-    private static string[] GetSourceFiles(string inputPath, string? tempDirectory)
-    {
-        if (tempDirectory == null)
-        {
-            return new[] { inputPath };
-        }
-
-        Directory.CreateDirectory(tempDirectory);
-        Extract(inputPath, tempDirectory);
-
-        return Directory.GetFiles(tempDirectory);
-    }
-
-    private static int RenameFiles(string[] sourceFiles, Dictionary<string, string> newNames, string targetDirectory,
-        bool move)
-    {
+        using var archive = ZipFile.OpenRead(archivePath);
         var renamedCount = 0;
 
-        foreach (var sourceFile in sourceFiles)
+        foreach (var entry in entries.Where(entry => !string.IsNullOrWhiteSpace(entry.NewName)))
         {
-            if (!newNames.TryGetValue(Path.GetFileName(sourceFile), out var newName))
+            var zipEntry = archive.GetEntry(entry.OldName);
+
+            if (zipEntry == null)
             {
                 continue;
             }
 
-            var destination = GetUniquePath(targetDirectory, ToSafeFileName(newName));
-
-            if (move)
-            {
-                File.Move(sourceFile, destination);
-            }
-            else
-            {
-                File.Copy(sourceFile, destination);
-            }
-
+            zipEntry.ExtractToFile(GetUniquePath(targetDirectory, ToSafeFileName(entry.NewName)));
             renamedCount++;
         }
 
-        return renamedCount;
+        // Folder entries have an empty Name.
+        var hasOtherFiles = archive.Entries.Any(entry =>
+            !string.IsNullOrEmpty(entry.Name) && !ReceiptSourceService.IsPdf(entry.FullName));
+
+        return (renamedCount, hasOtherFiles);
+    }
+
+    private static int WriteSinglePdf(string pdfPath, IEnumerable<RenameEntry> entries, string targetDirectory)
+    {
+        var entry = entries.FirstOrDefault(entry => !string.IsNullOrWhiteSpace(entry.NewName));
+
+        if (entry == null)
+        {
+            return 0;
+        }
+
+        File.Copy(pdfPath, GetUniquePath(targetDirectory, ToSafeFileName(entry.NewName)));
+
+        return 1;
     }
 
     // Keep the source if some PDFs were not renamed, otherwise they would be lost.
@@ -161,14 +121,6 @@ public static class RenameService
         File.Delete(inputPath);
 
         return true;
-    }
-
-    private static void DeleteTempDirectory(string? tempDirectory)
-    {
-        if (tempDirectory != null && Directory.Exists(tempDirectory))
-        {
-            Directory.Delete(tempDirectory, recursive: true);
-        }
     }
 
     private static string ToSafeFileName(string name)
