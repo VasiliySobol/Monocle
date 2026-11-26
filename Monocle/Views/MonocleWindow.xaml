@@ -248,7 +248,7 @@
         <Border x:Name="DropZone" 
                 Grid.Row="2"
                 Margin="0,0,0,16"
-                Height="130"
+                Height="76"
                 CornerRadius="12"
                 AllowDrop="True"
                 Cursor="Hand"
@@ -270,11 +270,9 @@
                 </Style>
             </Border.Style>
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                <TextBlock Text="&#x2913;" FontSize="30" Foreground="{StaticResource Accent}"
-                           HorizontalAlignment="Center"/>
                 <TextBlock Text="Drop a ZIP archive or PDF file here"
                            FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Ink}"
-                           HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                           HorizontalAlignment="Center"/>
                 <TextBlock Text="or use Browse above"
                            FontSize="12" Foreground="{StaticResource Muted}"
                            HorizontalAlignment="Center" Margin="0,2,0,0"/>
