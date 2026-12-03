@@ -7,6 +7,7 @@
         xmlns:vm="clr-namespace:Monocle.ViewModels"
         mc:Ignorable="d"
         Title="Monocle"
+        Icon="/Images/monocle.ico"
         Height="880" Width="690"
         MinHeight="880" MinWidth="690"
         WindowStartupLocation="CenterScreen"
