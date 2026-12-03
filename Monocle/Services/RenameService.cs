@@ -1,5 +1,6 @@
 ﻿using System.IO;
 using System.IO.Compression;
+using Microsoft.VisualBasic.FileIO;
 using Monocle.Models;
 
 namespace Monocle.Services;
@@ -109,9 +110,10 @@ public static class RenameService
             return false;
         }
 
-        File.Delete(inputPath);
+        // The user may cancel the shell's error dialog, so check that the file is actually gone.
+        FileSystem.DeleteFile(inputPath, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin, UICancelOption.DoNothing);
 
-        return true;
+        return !File.Exists(inputPath);
     }
 
     private static string ToSafeFileName(string name)

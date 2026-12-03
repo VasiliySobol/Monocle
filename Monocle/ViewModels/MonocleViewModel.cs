@@ -187,6 +187,10 @@ public class MonocleViewModel : INotifyPropertyChanged
                 {
                     message += "\nThe source file was kept because it contains files other than PDF.";
                 }
+                else
+                {
+                    message += "\nThe source file could not be deleted.";
+                }
             }
 
             var icon = result.RenamedCount == result.TotalCount ? MessageBoxImage.Information : MessageBoxImage.Warning;
