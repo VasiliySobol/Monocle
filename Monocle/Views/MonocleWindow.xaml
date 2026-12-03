@@ -362,7 +362,7 @@
                       Content="Create a separate subfolder inside the output directory"/>
 
             <Button x:Name="StartButton"
-                    Content="Start renaming"
+                    Content="{Binding RenameButtonText}"
                     Style="{StaticResource PrimaryButton}"
                     Command="{Binding RenameCommand}"
                     Margin="0,6,0,0"/>

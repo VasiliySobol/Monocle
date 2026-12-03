@@ -47,6 +47,23 @@ public class MonocleViewModel : INotifyPropertyChanged
         {
             _previewItems = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(RenameButtonText));
+        }
+    }
+
+    // Only recognized receipts get a new name, so only they are counted.
+    public string RenameButtonText
+    {
+        get
+        {
+            if (!ReceiptSourceService.IsSupported(_inputPath))
+            {
+                return "Start renaming";
+            }
+
+            var count = _previewItems.Count(entry => !string.IsNullOrWhiteSpace(entry.NewName));
+
+            return count == 1 ? "Rename 1 file" : $"Rename {count} files";
         }
     }
 
