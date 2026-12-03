@@ -37,10 +37,11 @@ public static class RenameService
     // TotalCount is the number of receipts shown in the preview, not what ended up on disk,
     // so a receipt lost on the way keeps the source from being deleted.
     public static RenameResult Rename(string inputPath, string outputPath, bool deleteSource, bool createSubfolder,
-        string namingPattern, IReadOnlyCollection<RenameEntry> entries)
+        string namingPattern, DateOnly fallbackPeriod, IReadOnlyCollection<RenameEntry> entries)
     {
         var targetDirectory = createSubfolder
-            ? Path.Combine(outputPath, NamingPatternService.GetSubfolderName(namingPattern, ReceiptPeriodService.GetCommonPeriod(entries)))
+            ? Path.Combine(outputPath, NamingPatternService.GetSubfolderName(namingPattern,
+                ReceiptPeriodService.GetCommonPeriod(entries), fallbackPeriod))
             : outputPath;
         Directory.CreateDirectory(targetDirectory);
 

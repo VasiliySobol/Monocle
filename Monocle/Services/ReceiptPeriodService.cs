@@ -64,6 +64,12 @@ public static class ReceiptPeriodService
         return periods.Count == 1 ? periods[0] : null;
     }
 
+    // Receipts are usually paid for the previous month, so it is taken when a receipt has no period.
+    public static DateOnly GetFallbackPeriod(DateOnly today)
+    {
+        return new DateOnly(today.Year, today.Month, 1).AddMonths(-1);
+    }
+
     // Some receipts (e.g. Dniprovodokanal service) do not mention the period, they take the common one.
     public static void FillMissingPeriods(List<RenameEntry> entries)
     {

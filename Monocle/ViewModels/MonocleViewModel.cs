@@ -19,6 +19,7 @@ public class MonocleViewModel : INotifyPropertyChanged
     private string _inputPath = string.Empty;
     private string _outputPath = string.Empty;
     private string _namingPattern = "YYYY.MM";
+    private DateOnly _fallbackPeriod;
     private List<RenameEntry> _recognizedEntries = [];
     private List<RenameEntry> _previewItems = [];
     #endregion
@@ -161,15 +162,18 @@ public class MonocleViewModel : INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
 
+    // The fallback period is fixed together with the preview, so renaming gives exactly the names shown.
     private void UpdatePreview()
     {
+        _fallbackPeriod = ReceiptPeriodService.GetFallbackPeriod(DateOnly.FromDateTime(DateTime.Now));
+
         PreviewItems = _recognizedEntries
             .Select(entry => new RenameEntry
             {
                 OldName = entry.OldName,
                 NewName = string.IsNullOrEmpty(entry.NewName)
                     ? string.Empty
-                    : NamingPatternService.Apply(_namingPattern, entry.NewName, entry.Period),
+                    : NamingPatternService.Apply(_namingPattern, entry.NewName, entry.Period, _fallbackPeriod),
                 Period = entry.Period
             })
             .ToList();
@@ -180,7 +184,7 @@ public class MonocleViewModel : INotifyPropertyChanged
         try
         {
             var result = RenameService.Rename(_inputPath, _outputPath, _deleteSource, _createSubfolder, _namingPattern,
-                _previewItems);
+                _fallbackPeriod, _previewItems);
 
             var message = $"Renamed {result.RenamedCount} of {result.TotalCount} file(s).\n" +
                           $"Output folder: {result.TargetDirectory}";

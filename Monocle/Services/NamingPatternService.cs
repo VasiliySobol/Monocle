@@ -24,9 +24,9 @@ public static partial class NamingPatternService
         return InvalidPatternCharsRegex().Replace(pattern.ToUpperInvariant(), string.Empty);
     }
 
-    public static string Apply(string pattern, string baseName, DateOnly? period)
+    public static string Apply(string pattern, string baseName, DateOnly? period, DateOnly fallbackPeriod)
     {
-        var (year, month) = ResolvePeriod(pattern, period);
+        var (year, month) = ResolvePeriod(pattern, period ?? fallbackPeriod);
 
         var datePart = pattern
             .Replace(YearToken, year.ToString())
@@ -36,20 +36,19 @@ public static partial class NamingPatternService
         return string.IsNullOrEmpty(datePart) ? baseName : $"{datePart} {baseName}";
     }
 
-    public static string GetSubfolderName(string pattern, DateOnly? period)
+    public static string GetSubfolderName(string pattern, DateOnly? period, DateOnly fallbackPeriod)
     {
-        var (year, month) = ResolvePeriod(pattern, period);
+        var (year, month) = ResolvePeriod(pattern, period ?? fallbackPeriod);
 
         return $"{year}.{month:D2} {UkrainianMonthsService.GetName(month)}";
     }
 
-    // YYYY / MM tokens resolve to the receipt period, or to the previous month (and its year) when the receipt
-    // has none. A literal year or month in the pattern wins.
-    private static (int Year, int Month) ResolvePeriod(string pattern, DateOnly? period)
+    // YYYY / MM tokens resolve to the receipt period, or to the fallback one when the receipt has none.
+    // A literal year or month in the pattern wins.
+    private static (int Year, int Month) ResolvePeriod(string pattern, DateOnly period)
     {
-        var prevMonth = DateTime.Now.AddMonths(-1);
-        var year = ResolveLiteral(pattern, YearToken, LiteralYearRegex(), period?.Year ?? prevMonth.Year);
-        var month = ResolveLiteral(pattern, MonthToken, LiteralMonthRegex(), period?.Month ?? prevMonth.Month);
+        var year = ResolveLiteral(pattern, YearToken, LiteralYearRegex(), period.Year);
+        var month = ResolveLiteral(pattern, MonthToken, LiteralMonthRegex(), period.Month);
 
         return (year, month);
     }
