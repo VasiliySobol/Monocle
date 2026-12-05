@@ -26,11 +26,11 @@ public static partial class NamingPatternService
 
     public static string Apply(string pattern, string baseName, DateOnly? period, DateOnly fallbackPeriod)
     {
-        var (year, month) = ResolvePeriod(pattern, period ?? fallbackPeriod);
+        var date = period ?? fallbackPeriod;
 
         var datePart = pattern
-            .Replace(YearToken, year.ToString())
-            .Replace(MonthToken, month.ToString("D2"))
+            .Replace(YearToken, date.Year.ToString())
+            .Replace(MonthToken, date.Month.ToString("D2"))
             .Trim();
 
         return string.IsNullOrEmpty(datePart) ? baseName : $"{datePart} {baseName}";
