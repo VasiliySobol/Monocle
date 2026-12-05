@@ -18,6 +18,10 @@ public static partial class NamingPatternService
     [GeneratedRegex(@"(?<!\d)(0[1-9]|1[0-2])(?!\d)")]
     private static partial Regex LiteralMonthRegex();
 
+    // Letters left after the tokens are replaced, e.g. the extra one in "YYYYY" or a lone "M".
+    [GeneratedRegex("[YM]")]
+    private static partial Regex LeftoverTokenCharsRegex();
+
     // The pattern describes the date part only, so everything else is dropped.
     public static string Sanitize(string pattern)
     {
@@ -27,11 +31,11 @@ public static partial class NamingPatternService
     public static string Apply(string pattern, string baseName, DateOnly? period, DateOnly fallbackPeriod)
     {
         var date = period ?? fallbackPeriod;
-
         var datePart = pattern
             .Replace(YearToken, date.Year.ToString())
-            .Replace(MonthToken, date.Month.ToString("D2"))
-            .Trim();
+            .Replace(MonthToken, date.Month.ToString("D2"));
+        
+        datePart = LeftoverTokenCharsRegex().Replace(datePart, string.Empty).Trim();
 
         return string.IsNullOrEmpty(datePart) ? baseName : $"{datePart} {baseName}";
     }
