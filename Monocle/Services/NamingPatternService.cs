@@ -7,11 +7,10 @@ public static partial class NamingPatternService
     private const string YearToken = "YYYY";
     private const string MonthToken = "MM";
 
-    // Keep in sync with the separators allowed by InvalidPatternCharsRegex.
-    private static readonly char[] Separators = ['.', '-', '_', ' '];
+    private const string Separators = "._ -";
 
     // Only the date part is allowed in the naming pattern: tokens, digits and simple separators.
-    [GeneratedRegex(@"[^YM0-9.\-_ ]")]
+    [GeneratedRegex("[^YM0-9" + Separators + "]")]
     private static partial Regex InvalidPatternCharsRegex();
 
     // A standalone 4-digit year / 2-digit month written explicitly in the naming pattern.
@@ -38,7 +37,7 @@ public static partial class NamingPatternService
             .Replace(YearToken, date.Year.ToString())
             .Replace(MonthToken, date.Month.ToString("D2"));
         
-        datePart = LeftoverTokenCharsRegex().Replace(datePart, string.Empty).Trim(Separators);
+        datePart = LeftoverTokenCharsRegex().Replace(datePart, string.Empty).Trim(Separators.ToCharArray());
 
         return string.IsNullOrEmpty(datePart) ? baseName : $"{datePart} {baseName}";
     }
