@@ -61,15 +61,15 @@ public static partial class NamingPatternService
     }
 
     // A literal value is looked for only when the pattern has no token for it.
-    private static int ResolveLiteral(string pattern, string token, Regex literalRegex, int value)
+    private static int ResolveLiteral(string pattern, string token, Regex literalRegex, int periodValue)
     {
         if (pattern.Contains(token))
         {
-            return value;
+            return periodValue;
         }
 
         var literal = literalRegex.Match(pattern);
 
-        return literal.Success ? int.Parse(literal.Value) : value;
+        return literal.Success ? int.Parse(literal.Value) : periodValue;
     }
 }
