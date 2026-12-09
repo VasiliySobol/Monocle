@@ -7,8 +7,10 @@ namespace Monocle.Services;
 
 public static class ReceiptSourceService
 {
-    public const string ZipExtension = ".zip";
     public const string PdfExtension = ".pdf";
+
+    private const string ZipExtension = ".zip";
+    private const string PageSeparator = "\n";
 
     public static bool IsSupported(string path)
     {
@@ -22,16 +24,21 @@ public static class ReceiptSourceService
 
     public static bool IsArchive(string path)
     {
-        return Path.GetExtension(path).Equals(ZipExtension, StringComparison.OrdinalIgnoreCase);
+        return HasExtension(path, ZipExtension);
     }
 
     public static bool IsPdf(string path)
     {
-        return Path.GetExtension(path).Equals(PdfExtension, StringComparison.OrdinalIgnoreCase);
+        return HasExtension(path, PdfExtension);
+    }
+
+    private static bool HasExtension(string path, string extension)
+    {
+        return Path.GetExtension(path).Equals(extension, StringComparison.OrdinalIgnoreCase);
     }
 
     // A single PDF, or every PDF inside a ZIP archive.
-    public static List<ReceiptDocument> Read(string path)
+    public static IReadOnlyList<ReceiptDocument> Read(string path)
     {
         if (!IsSupported(path))
         {
@@ -47,20 +54,22 @@ public static class ReceiptSourceService
     }
 
     // An unreadable PDF does not stop the others, only an unreadable archive gives no receipts at all.
-    private static List<ReceiptDocument> ReadArchive(string archivePath)
+    private static IReadOnlyList<ReceiptDocument> ReadArchive(string archivePath)
     {
         try
         {
             using var archive = ZipFile.OpenRead(archivePath);
 
-            return archive.Entries
-                .Where(entry => IsPdf(entry.FullName))
-                .Select(entry => new ReceiptDocument
-                {
-                    Name = entry.FullName,
-                    Text = TryReadText(() => OpenSeekable(entry))
-                })
-                .ToList();
+            return
+            [
+                .. archive.Entries
+                    .Where(entry => IsPdf(entry.FullName))
+                    .Select(entry => new ReceiptDocument
+                    {
+                        Name = entry.FullName,
+                        Text = TryReadText(() => OpenSeekable(entry))
+                    })
+            ];
         }
         catch
         {
@@ -75,7 +84,7 @@ public static class ReceiptSourceService
             using var stream = openStream();
             using var document = PdfDocument.Open(stream);
 
-            return string.Join("\n", document.GetPages().Select(page => page.Text));
+            return string.Join(PageSeparator, document.GetPages().Select(page => page.Text));
         }
         catch
         {
