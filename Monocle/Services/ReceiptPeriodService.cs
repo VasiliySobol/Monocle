@@ -3,7 +3,7 @@ using Monocle.Models;
 
 namespace Monocle.Services;
 
-public static class ReceiptPeriodService
+public static partial class ReceiptPeriodService
 {
     private static readonly string MonthGenitiveAlternatives = string.Join("|", UkrainianMonthsService.Genitive);
 
@@ -15,31 +15,22 @@ public static class ReceiptPeriodService
         PeriodRegexOptions);
 
     // Rent: "період 03.2026" (or "период 03.2026").
-    private static readonly Regex NumericPeriodRegex = new(
-        @"пер[іи]од\D{0,20}?(?<month>0[1-9]|1[0-2])\.(?<year>\d{4})",
-        PeriodRegexOptions);
+    [GeneratedRegex(@"пер[іи]од\D{0,20}?(?<month>0[1-9]|1[0-2])\.(?<year>\d{4})", PeriodRegexOptions)]
+    private static partial Regex NumericPeriodRegex();
 
     // Other utilities: "червня 2026". A day number in front means a date, not a period.
     private static readonly Regex MonthNamePeriodRegex = new(
         $@"(?<!\d\s*)(?<month>{MonthGenitiveAlternatives})\s*(?<year>\d{{4}})",
         PeriodRegexOptions);
 
+    // The most specific formats go first, so a date range is not taken for a bare "month year".
+    private static readonly Regex[] PeriodRegexes = [DateRangePeriodRegex, NumericPeriodRegex(), MonthNamePeriodRegex];
+
     public static DateOnly? Parse(string text)
     {
-        // The most specific formats go first, so a date range is not taken for a bare "month year".
-        var match = DateRangePeriodRegex.Match(text);
+        var match = PeriodRegexes.Select(regex => regex.Match(text)).FirstOrDefault(candidate => candidate.Success);
 
-        if (!match.Success)
-        {
-            match = NumericPeriodRegex.Match(text);
-        }
-
-        if (!match.Success)
-        {
-            match = MonthNamePeriodRegex.Match(text);
-        }
-
-        if (!match.Success)
+        if (match == null)
         {
             return null;
         }
@@ -49,7 +40,13 @@ public static class ReceiptPeriodService
             ? numericMonth
             : UkrainianMonthsService.FromGenitive(monthValue);
 
-        return new DateOnly(int.Parse(match.Groups["year"].Value), month, 1);
+        // A number like "00001234" right after a month name gives year 0, which is not a valid date.
+        if (!int.TryParse(match.Groups["year"].Value, out var year) || year < DateOnly.MinValue.Year || month == 0)
+        {
+            return null;
+        }
+
+        return new DateOnly(year, month, 1);
     }
 
     // The period of the receipts that have one, if it is the same for all of them.
