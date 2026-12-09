@@ -7,7 +7,9 @@ public static partial class NamingPatternService
     private const string YearToken = "YYYY";
     private const string MonthToken = "MM";
 
+    // Embedded into a regex character class, so '-' must stay last to be taken literally, not as a range.
     private const string Separators = "._ -";
+    private static readonly char[] SeparatorChars = Separators.ToCharArray();
 
     // Only the date part is allowed in the naming pattern: tokens, digits and simple separators.
     [GeneratedRegex("[^YM0-9" + Separators + "]")]
@@ -36,8 +38,8 @@ public static partial class NamingPatternService
         var datePart = pattern
             .Replace(YearToken, date.Year.ToString())
             .Replace(MonthToken, date.Month.ToString("D2"));
-        
-        datePart = LeftoverTokenCharsRegex().Replace(datePart, string.Empty).Trim(Separators.ToCharArray());
+
+        datePart = LeftoverTokenCharsRegex().Replace(datePart, string.Empty).Trim(SeparatorChars);
 
         return string.IsNullOrEmpty(datePart) ? baseName : $"{datePart} {baseName}";
     }
