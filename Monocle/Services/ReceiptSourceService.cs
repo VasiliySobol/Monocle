@@ -8,8 +8,8 @@ namespace Monocle.Services;
 public static class ReceiptSourceService
 {
     public const string PdfExtension = ".pdf";
+    public const string ZipExtension = ".zip";
 
-    private const string ZipExtension = ".zip";
     private const string PageSeparator = "\n";
 
     public static bool IsSupported(string path)
