@@ -26,6 +26,7 @@ public static partial class ReceiptPeriodService
     // The most specific formats go first, so a date range is not taken for a bare "month year".
     private static readonly Regex[] PeriodRegexes = [DateRangePeriodRegex, NumericPeriodRegex(), MonthNamePeriodRegex];
 
+    // Finds the receipt period in the text and returns its first day, or null when there is none.
     public static DateOnly? Parse(string text)
     {
         var match = PeriodRegexes.Select(regex => regex.Match(text)).FirstOrDefault(candidate => candidate.Success);
@@ -49,7 +50,7 @@ public static partial class ReceiptPeriodService
         return new DateOnly(year, month, 1);
     }
 
-    // The period of the receipts that have one, if it is the same for all of them.
+    // Returns the period shared by all receipts that have one, or null when their periods differ.
     public static DateOnly? GetCommonPeriod(IEnumerable<RenameEntry> entries)
     {
         var periods = entries
@@ -61,13 +62,13 @@ public static partial class ReceiptPeriodService
         return periods.Count == 1 ? periods[0] : null;
     }
 
-    // Receipts are usually paid for the previous month, so it is taken when a receipt has no period.
+    // Returns the previous month, as receipts without a period are usually paid for it.
     public static DateOnly GetFallbackPeriod(DateOnly today)
     {
         return new DateOnly(today.Year, today.Month, 1).AddMonths(-1);
     }
 
-    // Some receipts (e.g. Dniprovodokanal service) do not mention the period, they take the common one.
+    // Gives receipts without a period (e.g. Dniprovodokanal service) the period common to the others.
     public static void FillMissingPeriods(List<RenameEntry> entries)
     {
         var commonPeriod = GetCommonPeriod(entries);
