@@ -1,0 +1,173 @@
+using System.IO;
+using System.Text;
+using Monocle.Models;
+using Monocle.Services;
+using Monocle.Tests.TestUtilities;
+
+namespace Monocle.Tests.Services;
+
+// Deleting the source is checked only where it must be skipped: a real deletion goes to the Recycle Bin.
+public sealed class RenameServiceTests : IDisposable
+{
+    private const string ElectricityText = "За електроенергію. Період: 01 квітня 2026 - 30 квітня 2026";
+    private const string WaterServiceText = "КП ДНІПРОВОДОКАНАЛ(ОБСЛУГОВУВАННЯ)";
+
+    private static readonly DateOnly FallbackPeriod = new(2025, 12, 1);
+
+    private readonly TempDirectory _temp = new();
+
+    public void Dispose() => _temp.Dispose();
+
+    private string OutputPath => _temp.Combine("output");
+
+    [Fact]
+    public void GetRenameEntries_RecognizedPdf_ReturnsServiceNameAndPeriod()
+    {
+        var path = TestFiles.WritePdf(_temp.Combine("receipt.pdf"), ElectricityText);
+
+        var entry = Assert.Single(RenameService.GetRenameEntries(path));
+
+        Assert.Equal(path, entry.OldName);
+        Assert.Equal("Електроенергія.pdf", entry.NewName);
+        Assert.Equal(new DateOnly(2026, 4, 1), entry.Period);
+    }
+
+    [Fact]
+    public void GetRenameEntries_UnrecognizedPdf_ReturnsEmptyNewName()
+    {
+        var path = TestFiles.WritePdf(_temp.Combine("receipt.pdf"), "Оплата за інтернет");
+
+        var entry = Assert.Single(RenameService.GetRenameEntries(path));
+
+        Assert.Equal(string.Empty, entry.NewName);
+    }
+
+    [Fact]
+    public void GetRenameEntries_Archive_FillsMissingPeriodWithCommonOne()
+    {
+        var path = TestFiles.WriteZip(_temp.Combine("receipts.zip"),
+            ("electricity.pdf", TestFiles.CreatePdf(ElectricityText)),
+            ("water.pdf", TestFiles.CreatePdf(WaterServiceText)),
+            ("broken.pdf", Encoding.UTF8.GetBytes("not a pdf")));
+
+        var entries = RenameService.GetRenameEntries(path);
+
+        Assert.Equal("Абонентське обслуговування Дніпроводоканал.pdf", entries[1].NewName);
+        Assert.Equal(new DateOnly(2026, 4, 1), entries[1].Period);
+        Assert.Equal(string.Empty, entries[2].NewName);
+    }
+
+    [Fact]
+    public void GetRenameEntries_UnsupportedPath_ReturnsEmpty()
+    {
+        Assert.Empty(RenameService.GetRenameEntries(_temp.Combine("missing.pdf")));
+    }
+
+    [Fact]
+    public void Rename_SinglePdf_CopiesUnderNewNameAndKeepsSource()
+    {
+        var input = TestFiles.WritePdf(_temp.Combine("receipt.pdf"), ElectricityText);
+        RenameEntry[] entries = [new() { OldName = input, NewName = "2026.04 Електроенергія.pdf" }];
+
+        var result = RenameService.Rename(input, OutputPath, false, false, "YYYY.MM", FallbackPeriod, entries);
+
+        Assert.Equal(1, result.RenamedCount);
+        Assert.Equal(1, result.TotalCount);
+        Assert.Equal(OutputPath, result.TargetDirectory);
+        Assert.True(File.Exists(Path.Combine(OutputPath, "2026.04 Електроенергія.pdf")));
+        Assert.True(File.Exists(input));
+    }
+
+    [Fact]
+    public void Rename_CreateSubfolder_WritesIntoPeriodSubfolder()
+    {
+        var input = TestFiles.WritePdf(_temp.Combine("receipt.pdf"), ElectricityText);
+        RenameEntry[] entries = [new() { OldName = input, NewName = "Електроенергія.pdf", Period = new DateOnly(2026, 4, 1) }];
+
+        var result = RenameService.Rename(input, OutputPath, false, true, "YYYY.MM", FallbackPeriod, entries);
+
+        Assert.Equal(Path.Combine(OutputPath, "2026.04 Квітень"), result.TargetDirectory);
+        Assert.True(File.Exists(Path.Combine(result.TargetDirectory, "Електроенергія.pdf")));
+    }
+
+    [Fact]
+    public void Rename_UnsafeName_ReplacesInvalidCharsAndAddsExtension()
+    {
+        var input = TestFiles.WritePdf(_temp.Combine("receipt.pdf"), ElectricityText);
+        RenameEntry[] entries = [new() { OldName = input, NewName = " Газ:доставка " }];
+
+        RenameService.Rename(input, OutputPath, false, false, "YYYY.MM", FallbackPeriod, entries);
+
+        Assert.True(File.Exists(Path.Combine(OutputPath, "Газ_доставка.pdf")));
+    }
+
+    [Fact]
+    public void Rename_ExistingTargetFile_AddsIndexInsteadOfOverwriting()
+    {
+        var input = TestFiles.WritePdf(_temp.Combine("receipt.pdf"), ElectricityText);
+        Directory.CreateDirectory(OutputPath);
+        File.WriteAllText(Path.Combine(OutputPath, "Газ.pdf"), "existing");
+        RenameEntry[] entries = [new() { OldName = input, NewName = "Газ.pdf" }];
+
+        RenameService.Rename(input, OutputPath, false, false, "YYYY.MM", FallbackPeriod, entries);
+
+        Assert.Equal("existing", File.ReadAllText(Path.Combine(OutputPath, "Газ.pdf")));
+        Assert.True(File.Exists(Path.Combine(OutputPath, "Газ (2).pdf")));
+    }
+
+    [Fact]
+    public void Rename_ArchiveWithUnrecognizedPdf_SkipsItAndKeepsSource()
+    {
+        var input = TestFiles.WriteZip(_temp.Combine("receipts.zip"),
+            ("a/electricity.pdf", TestFiles.CreatePdf(ElectricityText)),
+            ("b/unknown.pdf", TestFiles.CreatePdf("Оплата за інтернет")));
+        RenameEntry[] entries =
+        [
+            new() { OldName = "a/electricity.pdf", NewName = "Електроенергія.pdf" },
+            new() { OldName = "b/unknown.pdf", NewName = string.Empty }
+        ];
+
+        var result = RenameService.Rename(input, OutputPath, true, false, "YYYY.MM", FallbackPeriod, entries);
+
+        Assert.Equal(1, result.RenamedCount);
+        Assert.Equal(2, result.TotalCount);
+        Assert.False(result.SourceDeleted);
+        Assert.True(File.Exists(input));
+        Assert.Single(Directory.GetFiles(OutputPath));
+    }
+
+    [Fact]
+    public void Rename_ArchiveWithOtherFiles_KeepsSource()
+    {
+        var input = TestFiles.WriteZip(_temp.Combine("receipts.zip"),
+            ("electricity.pdf", TestFiles.CreatePdf(ElectricityText)),
+            ("readme.txt", Encoding.UTF8.GetBytes("not a receipt")));
+        RenameEntry[] entries = [new() { OldName = "electricity.pdf", NewName = "Електроенергія.pdf" }];
+
+        var result = RenameService.Rename(input, OutputPath, true, false, "YYYY.MM", FallbackPeriod, entries);
+
+        Assert.Equal(1, result.RenamedCount);
+        Assert.True(result.SourceHasOtherFiles);
+        Assert.False(result.SourceDeleted);
+        Assert.True(File.Exists(input));
+    }
+
+    [Fact]
+    public void Rename_ArchiveSameNamesInDifferentFolders_KeepsBoth()
+    {
+        var input = TestFiles.WriteZip(_temp.Combine("receipts.zip"),
+            ("a/receipt.pdf", TestFiles.CreatePdf(ElectricityText)),
+            ("b/receipt.pdf", TestFiles.CreatePdf(ElectricityText)));
+        RenameEntry[] entries =
+        [
+            new() { OldName = "a/receipt.pdf", NewName = "Електроенергія.pdf" },
+            new() { OldName = "b/receipt.pdf", NewName = "Електроенергія.pdf" }
+        ];
+
+        var result = RenameService.Rename(input, OutputPath, false, false, "YYYY.MM", FallbackPeriod, entries);
+
+        Assert.Equal(2, result.RenamedCount);
+        Assert.True(File.Exists(Path.Combine(OutputPath, "Електроенергія.pdf")));
+        Assert.True(File.Exists(Path.Combine(OutputPath, "Електроенергія (2).pdf")));
+    }
+}
