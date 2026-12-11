@@ -12,21 +12,37 @@ public class ServiceRecognitionServiceTests
     [InlineData("За опалення та гарячу воду", "Опалення та гаряча вода")]
     public void Recognize_KnownKey_ReturnsServiceName(string text, string expected)
     {
-        Assert.Equal(expected, ServiceRecognitionService.Recognize(text));
+        // Act
+        var serviceName = ServiceRecognitionService.Recognize(text);
+
+        // Assert
+        Assert.Equal(expected, serviceName);
     }
 
     [Fact]
     public void Recognize_IgnoresCase()
     {
-        Assert.Equal("Вивіз сміття", ServiceRecognitionService.Recognize("за вивіз сміття"));
+        // Arrange
+        var text = "за вивіз сміття";
+
+        // Act
+        var serviceName = ServiceRecognitionService.Recognize(text);
+
+        // Assert
+        Assert.Equal("Вивіз сміття", serviceName);
     }
 
     [Fact]
     public void Recognize_SeveralKeys_FirstKeyInListWins()
     {
+        // Arrange
         var text = "КП ДНІПРОВОДОКАНАЛ(ОБСЛУГОВУВАННЯ) За воду та каналізацію";
 
-        Assert.Equal("Абонентське обслуговування Дніпроводоканал", ServiceRecognitionService.Recognize(text));
+        // Act
+        var serviceName = ServiceRecognitionService.Recognize(text);
+
+        // Assert
+        Assert.Equal("Абонентське обслуговування Дніпроводоканал", serviceName);
     }
 
     [Theory]
@@ -34,6 +50,10 @@ public class ServiceRecognitionServiceTests
     [InlineData("Оплата за інтернет")]
     public void Recognize_UnknownText_ReturnsNull(string text)
     {
-        Assert.Null(ServiceRecognitionService.Recognize(text));
+        // Act
+        var serviceName = ServiceRecognitionService.Recognize(text);
+
+        // Assert
+        Assert.Null(serviceName);
     }
 }

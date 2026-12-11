@@ -26,17 +26,26 @@ public sealed class MonocleViewModelTests : IDisposable
     [Fact]
     public void NewViewModel_HasDefaults()
     {
-        Assert.Equal("YYYY.MM", _viewModel.NamingPattern);
-        Assert.Empty(_viewModel.PreviewItems);
-        Assert.Equal("Start renaming", _viewModel.RenameButtonText);
-        Assert.False(_viewModel.RenameCommand.CanExecute(null));
+        // Act
+        var viewModel = new MonocleViewModel();
+
+        // Assert
+        Assert.Equal("YYYY.MM", viewModel.NamingPattern);
+        Assert.Empty(viewModel.PreviewItems);
+        Assert.Equal("Start renaming", viewModel.RenameButtonText);
+        Assert.False(viewModel.RenameCommand.CanExecute(null));
     }
 
     [Fact]
     public void InputPath_RecognizedPdf_BuildsPreview()
     {
-        _viewModel.InputPath = TestFiles.WritePdf(_temp.Combine("receipt.pdf"), ElectricityText);
+        // Arrange
+        var path = TestFiles.WritePdf(_temp.Combine("receipt.pdf"), ElectricityText);
 
+        // Act
+        _viewModel.InputPath = path;
+
+        // Assert
         var item = Assert.Single(_viewModel.PreviewItems);
         Assert.Equal("2026.04 Електроенергія.pdf", item.NewName);
         Assert.Equal("Rename 1 file", _viewModel.RenameButtonText);
@@ -45,32 +54,62 @@ public sealed class MonocleViewModelTests : IDisposable
     [Fact]
     public void InputPath_NoPeriodInReceipt_UsesPreviousMonth()
     {
-        _viewModel.InputPath = TestFiles.WritePdf(_temp.Combine("receipt.pdf"), "За електроенергію");
-
+        // Arrange
+        var path = TestFiles.WritePdf(_temp.Combine("receipt.pdf"), "За електроенергію");
         var fallback = ReceiptPeriodService.GetFallbackPeriod(DateOnly.FromDateTime(DateTime.Now));
-        Assert.Equal($"{fallback:yyyy.MM} Електроенергія.pdf", Assert.Single(_viewModel.PreviewItems).NewName);
+
+        // Act
+        _viewModel.InputPath = path;
+
+        // Assert
+        var item = Assert.Single(_viewModel.PreviewItems);
+        Assert.Equal($"{fallback:yyyy.MM} Електроенергія.pdf", item.NewName);
     }
 
     [Fact]
     public void InputPath_Archive_CountsOnlyRecognizedReceipts()
     {
-        _viewModel.InputPath = TestFiles.WriteZip(_temp.Combine("receipts.zip"),
+        // Arrange
+        var path = TestFiles.WriteZip(_temp.Combine("receipts.zip"),
             ("electricity.pdf", TestFiles.CreatePdf(ElectricityText)),
             ("gas.pdf", TestFiles.CreatePdf("Плата за спожитий газ")),
             ("unknown.pdf", TestFiles.CreatePdf("Оплата за інтернет")));
 
+        // Act
+        _viewModel.InputPath = path;
+
+        // Assert
         Assert.Equal(3, _viewModel.PreviewItems.Count);
         Assert.Equal(string.Empty, _viewModel.PreviewItems[2].NewName);
         Assert.Equal("Rename 2 files", _viewModel.RenameButtonText);
     }
 
     [Fact]
+    public void InputPath_UnsupportedFile_ShowsStartRenaming()
+    {
+        // Arrange
+        var path = _temp.Combine("notes.txt");
+        File.WriteAllText(path, "text");
+
+        // Act
+        _viewModel.InputPath = path;
+
+        // Assert
+        Assert.Empty(_viewModel.PreviewItems);
+        Assert.Equal("Start renaming", _viewModel.RenameButtonText);
+    }
+
+    [Fact]
     public void InputPath_Set_RaisesPropertyChanged()
     {
+        // Arrange
+        var path = TestFiles.WritePdf(_temp.Combine("receipt.pdf"), ElectricityText);
         var changes = RecordPropertyChanges();
 
-        _viewModel.InputPath = TestFiles.WritePdf(_temp.Combine("receipt.pdf"), ElectricityText);
+        // Act
+        _viewModel.InputPath = path;
 
+        // Assert
         Assert.Contains(nameof(MonocleViewModel.InputPath), changes);
         Assert.Contains(nameof(MonocleViewModel.PreviewItems), changes);
         Assert.Contains(nameof(MonocleViewModel.RenameButtonText), changes);
@@ -79,59 +118,110 @@ public sealed class MonocleViewModelTests : IDisposable
     [Fact]
     public void NamingPattern_Set_IsSanitized()
     {
+        // Act
         _viewModel.NamingPattern = "mm-yyyy abc";
 
+        // Assert
         Assert.Equal("MM-YYYY ", _viewModel.NamingPattern);
     }
 
     [Fact]
     public void NamingPattern_Set_UpdatesPreview()
     {
+        // Arrange
         _viewModel.InputPath = TestFiles.WritePdf(_temp.Combine("receipt.pdf"), ElectricityText);
         var changes = RecordPropertyChanges();
 
+        // Act
         _viewModel.NamingPattern = "MM";
 
-        Assert.Equal("04 Електроенергія.pdf", Assert.Single(_viewModel.PreviewItems).NewName);
+        // Assert
+        var item = Assert.Single(_viewModel.PreviewItems);
+        Assert.Equal("04 Електроенергія.pdf", item.NewName);
         Assert.Contains(nameof(MonocleViewModel.NamingPattern), changes);
         Assert.Contains(nameof(MonocleViewModel.PreviewItems), changes);
     }
 
     [Fact]
-    public void SimpleProperties_Set_RaisePropertyChanged()
+    public void OutputPath_Set_RaisesPropertyChanged()
     {
+        // Arrange
         var changes = RecordPropertyChanges();
 
+        // Act
         _viewModel.OutputPath = _temp.Path;
-        _viewModel.DeleteSource = true;
-        _viewModel.CreateSubfolder = true;
 
-        Assert.Equal(
-            [nameof(MonocleViewModel.OutputPath), nameof(MonocleViewModel.DeleteSource), nameof(MonocleViewModel.CreateSubfolder)],
-            changes);
+        // Assert
         Assert.Equal(_temp.Path, _viewModel.OutputPath);
-        Assert.True(_viewModel.DeleteSource);
-        Assert.True(_viewModel.CreateSubfolder);
+        Assert.Equal([nameof(MonocleViewModel.OutputPath)], changes);
     }
 
     [Fact]
-    public void RenameCommand_CanExecute_RequiresSupportedInputAndExistingOutput()
+    public void DeleteSource_Set_RaisesPropertyChanged()
     {
+        // Arrange
+        var changes = RecordPropertyChanges();
+
+        // Act
+        _viewModel.DeleteSource = true;
+
+        // Assert
+        Assert.True(_viewModel.DeleteSource);
+        Assert.Equal([nameof(MonocleViewModel.DeleteSource)], changes);
+    }
+
+    [Fact]
+    public void CreateSubfolder_Set_RaisesPropertyChanged()
+    {
+        // Arrange
+        var changes = RecordPropertyChanges();
+
+        // Act
+        _viewModel.CreateSubfolder = true;
+
+        // Assert
+        Assert.True(_viewModel.CreateSubfolder);
+        Assert.Equal([nameof(MonocleViewModel.CreateSubfolder)], changes);
+    }
+
+    [Fact]
+    public void RenameCommand_MissingOutputFolder_CannotExecute()
+    {
+        // Arrange
         _viewModel.InputPath = TestFiles.WritePdf(_temp.Combine("receipt.pdf"), ElectricityText);
         _viewModel.OutputPath = _temp.Combine("missing");
-        Assert.False(_viewModel.RenameCommand.CanExecute(null));
 
+        // Act
+        var canExecute = _viewModel.RenameCommand.CanExecute(null);
+
+        // Assert
+        Assert.False(canExecute);
+    }
+
+    [Fact]
+    public void RenameCommand_SupportedInputAndExistingOutput_CanExecute()
+    {
+        // Arrange
+        _viewModel.InputPath = TestFiles.WritePdf(_temp.Combine("receipt.pdf"), ElectricityText);
         _viewModel.OutputPath = _temp.Path;
-        Assert.True(_viewModel.RenameCommand.CanExecute(null));
+
+        // Act
+        var canExecute = _viewModel.RenameCommand.CanExecute(null);
+
+        // Assert
+        Assert.True(canExecute);
     }
 
     [Fact]
     public void DropInputCommand_Path_SetsInputPath()
     {
+        // Arrange
         var path = TestFiles.WritePdf(_temp.Combine("receipt.pdf"), ElectricityText);
 
+        // Act
         _viewModel.DropInputCommand.Execute(path);
 
+        // Assert
         Assert.Equal(path, _viewModel.InputPath);
         Assert.Single(_viewModel.PreviewItems);
     }
@@ -139,20 +229,10 @@ public sealed class MonocleViewModelTests : IDisposable
     [Fact]
     public void DropInputCommand_NotAPath_IsIgnored()
     {
+        // Act
         _viewModel.DropInputCommand.Execute(42);
 
+        // Assert
         Assert.Equal(string.Empty, _viewModel.InputPath);
-    }
-
-    [Fact]
-    public void InputPath_UnsupportedFile_ShowsStartRenaming()
-    {
-        var path = _temp.Combine("notes.txt");
-        File.WriteAllText(path, "text");
-
-        _viewModel.InputPath = path;
-
-        Assert.Empty(_viewModel.PreviewItems);
-        Assert.Equal("Start renaming", _viewModel.RenameButtonText);
     }
 }

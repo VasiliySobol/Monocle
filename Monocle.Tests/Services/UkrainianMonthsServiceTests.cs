@@ -10,7 +10,11 @@ public class UkrainianMonthsServiceTests
     [InlineData(12, "Грудень")]
     public void GetName_ReturnsNominativeName(int month, string expected)
     {
-        Assert.Equal(expected, UkrainianMonthsService.GetName(month));
+        // Act
+        var name = UkrainianMonthsService.GetName(month);
+
+        // Assert
+        Assert.Equal(expected, name);
     }
 
     [Theory]
@@ -18,7 +22,11 @@ public class UkrainianMonthsServiceTests
     [InlineData(13)]
     public void GetName_MonthOutOfRange_Throws(int month)
     {
-        Assert.Throws<IndexOutOfRangeException>(() => UkrainianMonthsService.GetName(month));
+        // Act
+        var exception = Record.Exception(() => UkrainianMonthsService.GetName(month));
+
+        // Assert
+        Assert.IsType<IndexOutOfRangeException>(exception);
     }
 
     [Theory]
@@ -27,7 +35,11 @@ public class UkrainianMonthsServiceTests
     [InlineData("ГРУДНЯ", 12)]
     public void FromGenitive_GenitiveName_ReturnsMonthNumber(string name, int expected)
     {
-        Assert.Equal(expected, UkrainianMonthsService.FromGenitive(name));
+        // Act
+        var month = UkrainianMonthsService.FromGenitive(name);
+
+        // Assert
+        Assert.Equal(expected, month);
     }
 
     [Theory]
@@ -36,14 +48,22 @@ public class UkrainianMonthsServiceTests
     [InlineData("june")]
     public void FromGenitive_NotGenitiveName_ReturnsZero(string name)
     {
-        Assert.Equal(0, UkrainianMonthsService.FromGenitive(name));
+        // Act
+        var month = UkrainianMonthsService.FromGenitive(name);
+
+        // Assert
+        Assert.Equal(0, month);
     }
 
     [Fact]
     public void Genitive_HasTwelveMonthsInOrder()
     {
-        Assert.Equal(12, UkrainianMonthsService.Genitive.Count);
-        Assert.Equal("січня", UkrainianMonthsService.Genitive[0]);
-        Assert.Equal("грудня", UkrainianMonthsService.Genitive[11]);
+        // Act
+        var genitive = UkrainianMonthsService.Genitive;
+
+        // Assert
+        Assert.Equal(12, genitive.Count);
+        Assert.Equal("січня", genitive[0]);
+        Assert.Equal("грудня", genitive[11]);
     }
 }

@@ -14,7 +14,11 @@ public class NamingPatternServiceTests
     [InlineData("", "")]
     public void Sanitize_KeepsOnlyTokensDigitsAndSeparators(string pattern, string expected)
     {
-        Assert.Equal(expected, NamingPatternService.Sanitize(pattern));
+        // Act
+        var sanitized = NamingPatternService.Sanitize(pattern);
+
+        // Assert
+        Assert.Equal(expected, sanitized);
     }
 
     [Theory]
@@ -24,13 +28,21 @@ public class NamingPatternServiceTests
     [InlineData("YYYYY.M", "2026 Газ.pdf")]
     public void Apply_ReplacesTokensWithPeriod(string pattern, string expected)
     {
-        Assert.Equal(expected, NamingPatternService.Apply(pattern, "Газ.pdf", Period, FallbackPeriod));
+        // Act
+        var name = NamingPatternService.Apply(pattern, "Газ.pdf", Period, FallbackPeriod);
+
+        // Assert
+        Assert.Equal(expected, name);
     }
 
     [Fact]
     public void Apply_NoPeriod_UsesFallbackPeriod()
     {
-        Assert.Equal("2025.12 Газ.pdf", NamingPatternService.Apply("YYYY.MM", "Газ.pdf", null, FallbackPeriod));
+        // Act
+        var name = NamingPatternService.Apply("YYYY.MM", "Газ.pdf", null, FallbackPeriod);
+
+        // Assert
+        Assert.Equal("2025.12 Газ.pdf", name);
     }
 
     [Theory]
@@ -38,30 +50,50 @@ public class NamingPatternServiceTests
     [InlineData(" ._-")]
     public void Apply_EmptyDatePart_ReturnsBaseName(string pattern)
     {
-        Assert.Equal("Газ.pdf", NamingPatternService.Apply(pattern, "Газ.pdf", Period, FallbackPeriod));
+        // Act
+        var name = NamingPatternService.Apply(pattern, "Газ.pdf", Period, FallbackPeriod);
+
+        // Assert
+        Assert.Equal("Газ.pdf", name);
     }
 
     [Fact]
     public void GetSubfolderName_Tokens_UsesPeriod()
     {
-        Assert.Equal("2026.04 Квітень", NamingPatternService.GetSubfolderName("YYYY.MM", Period, FallbackPeriod));
+        // Act
+        var subfolderName = NamingPatternService.GetSubfolderName("YYYY.MM", Period, FallbackPeriod);
+
+        // Assert
+        Assert.Equal("2026.04 Квітень", subfolderName);
     }
 
     [Fact]
     public void GetSubfolderName_NoPeriod_UsesFallbackPeriod()
     {
-        Assert.Equal("2025.12 Грудень", NamingPatternService.GetSubfolderName("YYYY.MM", null, FallbackPeriod));
+        // Act
+        var subfolderName = NamingPatternService.GetSubfolderName("YYYY.MM", null, FallbackPeriod);
+
+        // Assert
+        Assert.Equal("2025.12 Грудень", subfolderName);
     }
 
     [Fact]
     public void GetSubfolderName_LiteralYearAndMonth_WinOverPeriod()
     {
-        Assert.Equal("2024.11 Листопад", NamingPatternService.GetSubfolderName("2024.11", Period, FallbackPeriod));
+        // Act
+        var subfolderName = NamingPatternService.GetSubfolderName("2024.11", Period, FallbackPeriod);
+
+        // Assert
+        Assert.Equal("2024.11 Листопад", subfolderName);
     }
 
     [Fact]
     public void GetSubfolderName_TokenPresent_LiteralIsIgnoredForThatPart()
     {
-        Assert.Equal("2026.05 Травень", NamingPatternService.GetSubfolderName("YYYY 05", Period, FallbackPeriod));
+        // Act
+        var subfolderName = NamingPatternService.GetSubfolderName("YYYY 05", Period, FallbackPeriod);
+
+        // Assert
+        Assert.Equal("2026.05 Травень", subfolderName);
     }
 }
