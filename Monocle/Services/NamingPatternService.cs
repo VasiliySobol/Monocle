@@ -11,27 +11,29 @@ public static partial class NamingPatternService
     private const string Separators = "._ -";
     private static readonly char[] SeparatorChars = Separators.ToCharArray();
 
-    // Only the date part is allowed in the naming pattern: tokens, digits and simple separators.
+    // Matches characters not allowed in the pattern: anything but tokens, digits and simple separators.
     [GeneratedRegex("[^YM0-9" + Separators + "]")]
     private static partial Regex InvalidPatternCharsRegex();
 
-    // A standalone 4-digit year / 2-digit month written explicitly in the naming pattern.
+    // Matches a standalone 4-digit year written explicitly in the pattern.
     [GeneratedRegex(@"(?<!\d)\d{4}(?!\d)")]
     private static partial Regex LiteralYearRegex();
 
+    // Matches a standalone 2-digit month (01-12) written explicitly in the pattern.
     [GeneratedRegex(@"(?<!\d)(0[1-9]|1[0-2])(?!\d)")]
     private static partial Regex LiteralMonthRegex();
 
-    // Letters left after the tokens are replaced, e.g. the extra one in "YYYYY" or a lone "M".
+    // Matches token letters left after replacement, e.g. the extra one in "YYYYY" or a lone "M".
     [GeneratedRegex("[YM]")]
     private static partial Regex LeftoverTokenCharsRegex();
 
-    // The pattern describes the date part only, so everything else is dropped.
+    // Drops everything from the pattern except the date part: tokens, digits and separators.
     public static string Sanitize(string pattern)
     {
         return InvalidPatternCharsRegex().Replace(pattern.ToUpperInvariant(), string.Empty);
     }
 
+    // Builds the new file name by prefixing the base name with the date part of the pattern.
     public static string Apply(string pattern, string baseName, DateOnly? period, DateOnly fallbackPeriod)
     {
         var date = period ?? fallbackPeriod;
@@ -44,6 +46,7 @@ public static partial class NamingPatternService
         return string.IsNullOrEmpty(datePart) ? baseName : $"{datePart} {baseName}";
     }
 
+    // Builds the subfolder name like "2026.04 Квітень" from the pattern and the receipt period.
     public static string GetSubfolderName(string pattern, DateOnly? period, DateOnly fallbackPeriod)
     {
         var (year, month) = ResolvePeriod(pattern, period ?? fallbackPeriod);
@@ -51,8 +54,7 @@ public static partial class NamingPatternService
         return $"{year}.{month:D2} {UkrainianMonthsService.GetName(month)}";
     }
 
-    // YYYY / MM tokens resolve to the receipt period, or to the fallback one when the receipt has none.
-    // A literal year or month in the pattern wins.
+    // Resolves the subfolder year and month, a literal one in the pattern wins over the period.
     private static (int Year, int Month) ResolvePeriod(string pattern, DateOnly period)
     {
         var year = ResolveLiteral(pattern, YearToken, LiteralYearRegex(), period.Year);
@@ -61,7 +63,7 @@ public static partial class NamingPatternService
         return (year, month);
     }
 
-    // A literal value is looked for only when the pattern has no token for it.
+    // Takes a literal value from the pattern, but only when the pattern has no token for it.
     private static int ResolveLiteral(string pattern, string token, Regex literalRegex, int periodValue)
     {
         if (pattern.Contains(token))
