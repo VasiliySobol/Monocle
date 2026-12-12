@@ -12,6 +12,7 @@ public static class RenameService
 
     private static readonly char[] InvalidFileNameChars = Path.GetInvalidFileNameChars();
 
+    // Reads the receipts and builds the rename preview: new names and periods.
     public static List<RenameEntry> GetRenameEntries(string inputPath)
     {
         var entries = ReceiptSourceService.Read(inputPath).Select(CreateRenameEntry).ToList();
@@ -20,6 +21,7 @@ public static class RenameService
         return entries;
     }
 
+    // Builds a rename entry from the service and period recognized in a single receipt.
     private static RenameEntry CreateRenameEntry(ReceiptDocument receipt)
     {
         if (receipt.Text == null)
@@ -37,8 +39,7 @@ public static class RenameService
         };
     }
 
-    // TotalCount is the number of receipts shown in the preview, not what ended up on disk,
-    // so a receipt lost on the way keeps the source from being deleted.
+    // Writes the recognized receipts under their new names and deletes the source when it is safe.
     public static RenameResult Rename(string inputPath, RenameOptions options, IReadOnlyCollection<RenameEntry> entries)
     {
         var targetDirectory = GetTargetDirectory(options, entries);
@@ -52,6 +53,8 @@ public static class RenameService
         var canDeleteSource = options.DeleteSource && renamedCount == entries.Count && !hasOtherFiles;
         var sourceDeleted = canDeleteSource && TryDeleteSource(inputPath);
 
+        // TotalCount is the number of receipts shown in the preview, not what ended up on disk,
+        // so a receipt lost on the way keeps the source from being deleted.
         return new RenameResult
         {
             RenamedCount = renamedCount,
@@ -62,6 +65,7 @@ public static class RenameService
         };
     }
 
+    // Returns the output folder, or its period subfolder when one is requested.
     private static string GetTargetDirectory(RenameOptions options, IEnumerable<RenameEntry> entries)
     {
         if (!options.CreateSubfolder)
@@ -75,8 +79,7 @@ public static class RenameService
         return Path.Combine(options.OutputPath, subfolderName);
     }
 
-    // Entries are matched by their full path inside the archive, so equally named PDFs in different folders
-    // do not overwrite each other.
+    // Extracts the recognized PDFs, matched by full path so equally named ones in different folders do not clash.
     private static (int RenamedCount, bool HasOtherFiles) WriteFromArchive(string archivePath,
         IEnumerable<RenameEntry> entries, string targetDirectory)
     {
@@ -103,6 +106,7 @@ public static class RenameService
         return (renamedCount, hasOtherFiles);
     }
 
+    // Copies a single PDF to the target folder under its new name, if it was recognized.
     private static int WriteSinglePdf(string pdfPath, IEnumerable<RenameEntry> entries, string targetDirectory)
     {
         var entry = entries.FirstOrDefault(IsRecognized);
@@ -117,17 +121,19 @@ public static class RenameService
         return 1;
     }
 
-    // Only recognized receipts get a new name.
+    // Checks whether the receipt was recognized, as only recognized ones get a new name.
     private static bool IsRecognized(RenameEntry entry)
     {
         return !string.IsNullOrWhiteSpace(entry.NewName);
     }
 
+    // Builds a safe target path for the new name that does not overwrite existing files.
     private static string GetTargetPath(string targetDirectory, RenameEntry entry)
     {
         return GetUniquePath(targetDirectory, ToSafeFileName(entry.NewName));
     }
 
+    // Sends the source to the Recycle Bin and reports whether it is actually gone.
     private static bool TryDeleteSource(string inputPath)
     {
         // The user may cancel the shell's error dialog, so check that the file is actually gone.
@@ -136,6 +142,7 @@ public static class RenameService
         return !File.Exists(inputPath);
     }
 
+    // Replaces characters not allowed in file names and makes sure the name ends with ".pdf".
     private static string ToSafeFileName(string name)
     {
         var safeName = string.Concat(name.Trim().Select(c => InvalidFileNameChars.Contains(c) ? InvalidCharReplacement : c));
@@ -143,6 +150,7 @@ public static class RenameService
         return safeName.EndsWith(PdfExtension, StringComparison.OrdinalIgnoreCase) ? safeName : safeName + PdfExtension;
     }
 
+    // Adds an index like " (2)" to the file name until it does not clash with an existing file.
     private static string GetUniquePath(string directory, string fileName)
     {
         var nameWithoutExtension = Path.GetFileNameWithoutExtension(fileName);
