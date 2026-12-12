@@ -12,6 +12,7 @@ public static class ReceiptSourceService
 
     private const string PageSeparator = "\n";
 
+    // Checks that the path points to an existing PDF or ZIP file.
     public static bool IsSupported(string path)
     {
         if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
@@ -22,22 +23,25 @@ public static class ReceiptSourceService
         return IsArchive(path) || IsPdf(path);
     }
 
+    // Checks whether the path has the ZIP extension.
     public static bool IsArchive(string path)
     {
         return HasExtension(path, ZipExtension);
     }
 
+    // Checks whether the path has the PDF extension.
     public static bool IsPdf(string path)
     {
         return HasExtension(path, PdfExtension);
     }
 
+    // Compares the path extension with the given one, ignoring case.
     private static bool HasExtension(string path, string extension)
     {
         return Path.GetExtension(path).Equals(extension, StringComparison.OrdinalIgnoreCase);
     }
 
-    // A single PDF, or every PDF inside a ZIP archive.
+    // Reads the receipts from a single PDF, or from every PDF inside a ZIP archive.
     public static IReadOnlyList<ReceiptDocument> Read(string path)
     {
         if (!IsSupported(path))
@@ -48,12 +52,13 @@ public static class ReceiptSourceService
         return IsArchive(path) ? ReadArchive(path) : [ReadPdf(path)];
     }
 
+    // Reads a single PDF file from disk as a receipt.
     private static ReceiptDocument ReadPdf(string path)
     {
         return new ReceiptDocument { Name = path, Text = TryReadText(() => File.OpenRead(path)) };
     }
 
-    // An unreadable PDF does not stop the others, only an unreadable archive gives no receipts at all.
+    // Reads every PDF in the archive, an unreadable PDF does not stop the others.
     private static IReadOnlyList<ReceiptDocument> ReadArchive(string archivePath)
     {
         try
@@ -77,6 +82,7 @@ public static class ReceiptSourceService
         }
     }
 
+    // Extracts the text of all PDF pages, or returns null when the PDF cannot be read.
     private static string? TryReadText(Func<Stream> openStream)
     {
         try
@@ -92,7 +98,7 @@ public static class ReceiptSourceService
         }
     }
 
-    // PdfPig needs a seekable stream, a ZIP entry stream is not one.
+    // Copies a ZIP entry into memory, as PdfPig needs a seekable stream and an entry stream is not one.
     private static MemoryStream OpenSeekable(ZipArchiveEntry entry)
     {
         using var entryStream = entry.Open();
