@@ -183,8 +183,15 @@ public class MonocleViewModel : INotifyPropertyChanged
     {
         try
         {
-            var result = RenameService.Rename(_inputPath, _outputPath, _deleteSource, _createSubfolder, _namingPattern,
-                _fallbackPeriod, _previewItems);
+            var options = new RenameOptions
+            {
+                OutputPath = _outputPath,
+                DeleteSource = _deleteSource,
+                CreateSubfolder = _createSubfolder,
+                NamingPattern = _namingPattern,
+                FallbackPeriod = _fallbackPeriod
+            };
+            var result = RenameService.Rename(_inputPath, options, _previewItems);
 
             var message = $"Renamed {result.RenamedCount} of {result.TotalCount} file(s).\n" +
                           $"Output folder: {result.TargetDirectory}";
