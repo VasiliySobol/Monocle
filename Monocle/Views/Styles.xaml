@@ -67,6 +67,7 @@
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Foreground" Value="{StaticResource Muted}"/>
         <Setter Property="Margin" Value="0,2,0,0"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
 
     <!-- Section label -->
@@ -321,7 +322,7 @@
 
                 <!-- Old name -->
                 <StackPanel Grid.Column="0" Style="{StaticResource RowColumn}">
-                    <TextBlock Text="Original" Style="{StaticResource RowCaption}"/>
+                    <TextBlock Text="Поточна назва" Style="{StaticResource RowCaption}"/>
                     <TextBlock Text="{Binding OldName}" ToolTip="{Binding OldName}"
                                Style="{StaticResource OldNameText}"/>
                 </StackPanel>
@@ -331,7 +332,7 @@
 
                 <!-- New name -->
                 <StackPanel Grid.Column="2" Style="{StaticResource RowColumn}">
-                    <TextBlock Text="Renamed" Style="{StaticResource RowCaption}"/>
+                    <TextBlock Text="Нова назва" Style="{StaticResource RowCaption}"/>
                     <TextBlock Text="{Binding NewName}" ToolTip="{Binding NewName}"
                                Style="{StaticResource NewNameText}"/>
                 </StackPanel>

@@ -48,9 +48,12 @@ public class MonocleViewModel : INotifyPropertyChanged
         {
             _previewItems = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(PreviewCountText));
             OnPropertyChanged(nameof(RenameButtonText));
         }
     }
+
+    public string PreviewCountText => FormatFileCount(_previewItems.Count);
 
     // Only recognized receipts get a new name, so only they are counted.
     public string RenameButtonText
@@ -59,12 +62,12 @@ public class MonocleViewModel : INotifyPropertyChanged
         {
             if (!ReceiptSourceService.IsSupported(_inputPath))
             {
-                return "Start renaming";
+                return "Почати перейменування";
             }
 
             var count = _previewItems.Count(entry => !string.IsNullOrWhiteSpace(entry.NewName));
 
-            return count == 1 ? "Rename 1 file" : $"Rename {count} files";
+            return $"Перейменувати {FormatFileCount(count)}";
         }
     }
 
@@ -134,8 +137,8 @@ public class MonocleViewModel : INotifyPropertyChanged
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Select ZIP archive or PDF file",
-            Filter = "Supported files (*.zip;*.pdf)|*.zip;*.pdf|ZIP archives (*.zip)|*.zip|PDF files (*.pdf)|*.pdf"
+            Title = "Виберіть ZIP-архів або PDF-файл",
+            Filter = "Підтримувані файли (*.zip;*.pdf)|*.zip;*.pdf|ZIP-архіви (*.zip)|*.zip|PDF-файли (*.pdf)|*.pdf"
         };
 
         if (dialog.ShowDialog() == true)
@@ -148,7 +151,7 @@ public class MonocleViewModel : INotifyPropertyChanged
     {
         var dialog = new OpenFolderDialog
         {
-            Title = "Select output folder"
+            Title = "Виберіть папку призначення"
         };
 
         if (dialog.ShowDialog() == true)
@@ -179,6 +182,11 @@ public class MonocleViewModel : INotifyPropertyChanged
             .ToList();
     }
 
+    private static string FormatFileCount(int count)
+    {
+        return $"{count} {UkrainianPluralService.GetForm(count, "файл", "файли", "файлів")}";
+    }
+
     private void Rename()
     {
         try
@@ -193,40 +201,40 @@ public class MonocleViewModel : INotifyPropertyChanged
             };
             var result = RenameService.Rename(_inputPath, options, _previewItems);
 
-            var message = $"Renamed {result.RenamedCount} of {result.TotalCount} file(s).\n" +
-                          $"Output folder: {result.TargetDirectory}";
+            var message = $"Перейменовано файлів: {result.RenamedCount} з {result.TotalCount}.\n" +
+                          $"Папка призначення: {result.TargetDirectory}";
 
             if (result.RenamedCount < result.TotalCount)
             {
-                message += "\nSome files were not recognized and were skipped.";
+                message += "\nДеякі файли не розпізнано, тому їх пропущено.";
             }
 
             if (_deleteSource)
             {
                 if (result.SourceDeleted)
                 {
-                    message += "\nThe source file was deleted.";
+                    message += "\nВхідний файл видалено.";
                 }
                 else if (result.RenamedCount < result.TotalCount)
                 {
-                    message += "\nThe source file was kept because not all files were renamed.";
+                    message += "\nВхідний файл залишено, бо перейменовано не всі файли.";
                 }
                 else if (result.SourceHasOtherFiles)
                 {
-                    message += "\nThe source file was kept because it contains files other than PDF.";
+                    message += "\nВхідний файл залишено, бо він містить не лише PDF-файли.";
                 }
                 else
                 {
-                    message += "\nThe source file could not be deleted.";
+                    message += "\nНе вдалося видалити вхідний файл.";
                 }
             }
 
             var icon = result.RenamedCount == result.TotalCount ? MessageBoxImage.Information : MessageBoxImage.Warning;
-            MessageBox.Show(message, "Rename result", MessageBoxButton.OK, icon);
+            MessageBox.Show(message, "Результат перейменування", MessageBoxButton.OK, icon);
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Rename failed:\n{ex.Message}", "Rename result", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show($"Помилка перейменування:\n{ex.Message}", "Результат перейменування", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 

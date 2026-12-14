@@ -37,13 +37,13 @@
 
     <!-- ===== Menu bar ===== -->
     <Menu DockPanel.Dock="Top" Style="{StaticResource MenuBar}">
-        <MenuItem Header="_File">
+        <MenuItem Header="_Файл">
             <MenuItem x:Name="OpenMenuItem"
-                      Header="Open ZIP or PDF"
+                      Header="Відкрити ZIP або PDF"
                       InputGestureText="Ctrl+O"
                       Command="{Binding BrowseInputCommand}"/>
             <Separator/>
-            <MenuItem x:Name="ExitMenuItem" Header="Exit" Command="{Binding ExitCommand}"/>
+            <MenuItem x:Name="ExitMenuItem" Header="Вихід" Command="{Binding ExitCommand}"/>
         </MenuItem>
     </Menu>
 
@@ -60,13 +60,13 @@
         <!-- ===== Header ===== -->
         <StackPanel Grid.Row="0" Style="{StaticResource Header}">
             <TextBlock Text="Monocle" Style="{StaticResource Title}"/>
-            <TextBlock Text="Rename Monobank receipt PDF files from a ZIP archive or a single PDF file according to the billing period"
+            <TextBlock Text="Перейменовує PDF-квитанції Monobank із ZIP-архіву або окремого PDF-файлу за розрахунковим періодом"
                        Style="{StaticResource Subtitle}"/>
         </StackPanel>
 
         <!-- ===== Input path ===== -->
         <StackPanel Grid.Row="1" Style="{StaticResource Section}">
-            <TextBlock Text="INPUT (ZIP OR PDF FILE)" Style="{StaticResource Label}"/>
+            <TextBlock Text="ВХІДНИЙ ФАЙЛ (ZIP АБО PDF)" Style="{StaticResource Label}"/>
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -78,7 +78,7 @@
                          Text="{Binding InputPath, UpdateSourceTrigger=PropertyChanged}"/>
                 <Button x:Name="BrowseInputPathButton"
                         Grid.Column="1"
-                        Content="Browse..."
+                        Content="Огляд..."
                         Style="{StaticResource GhostButton}"
                         Command="{Binding BrowseInputCommand}"/>
             </Grid>
@@ -94,14 +94,14 @@
                 <MouseBinding MouseAction="LeftClick" Command="{Binding BrowseInputCommand}"/>
             </Border.InputBindings>
             <StackPanel Style="{StaticResource Centered}">
-                <TextBlock Text="Drop a ZIP archive or PDF file here" Style="{StaticResource DropZoneTitle}"/>
-                <TextBlock Text="or use Browse above" Style="{StaticResource DropZoneHint}"/>
+                <TextBlock Text="Перетягніть сюди ZIP-архів або PDF-файл" Style="{StaticResource DropZoneTitle}"/>
+                <TextBlock Text="або скористайтеся кнопкою «Огляд...» вище" Style="{StaticResource DropZoneHint}"/>
             </StackPanel>
         </Border>
 
         <!-- ===== Output path + pattern ===== -->
         <StackPanel Grid.Row="3" Style="{StaticResource Section}">
-            <TextBlock Text="OUTPUT FOLDER" Style="{StaticResource Label}"/>
+            <TextBlock Text="ПАПКА ПРИЗНАЧЕННЯ" Style="{StaticResource Label}"/>
             <Grid Style="{StaticResource SpacedFieldRow}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -113,15 +113,15 @@
                          Text="{Binding OutputPath, UpdateSourceTrigger=PropertyChanged}"/>
                 <Button x:Name="BrowseOutputPathButton"
                         Grid.Column="1"
-                        Content="Browse..."
+                        Content="Огляд..."
                         Style="{StaticResource GhostButton}"
                         Command="{Binding BrowseOutputCommand}"/>
             </Grid>
 
-            <TextBlock Text="DATE RENAMING PATTERN" Style="{StaticResource Label}"/>
+            <TextBlock Text="ШАБЛОН ДАТИ В НАЗВІ ФАЙЛУ" Style="{StaticResource Label}"/>
             <TextBox x:Name="PatternBox" Style="{StaticResource Input}"
                      Text="{Binding NamingPattern, UpdateSourceTrigger=PropertyChanged}"/>
-            <TextBlock Text="Date part of the file name; the receipt purpose is added automatically. YYYY and MM are replaced with the year and month of the billing period stated in the receipt. A receipt without a period takes the period shared by the other receipts, otherwise the previous month is used. A year and/or month can also be written explicitly"
+            <TextBlock Text="Частина назви файлу з датою; призначення платежу додається після них автоматично. YYYY і MM (латиницею) замінюються роком і місяцем розрахункового періоду, зазначеного в квитанції. Квитанція без періоду отримує період, спільний для решти квитанцій, а якщо такого немає - попередній місяць. Рік і/або місяць можна вказати явно"
                        Style="{StaticResource Hint}"/>
         </StackPanel>
 
@@ -134,17 +134,14 @@
                 </Grid.RowDefinitions>
 
                 <Grid Grid.Row="0" Style="{StaticResource CardHeader}">
-                    <TextBlock Text="Preview" Style="{StaticResource CardTitle}"/>
+                    <TextBlock Text="Попередній перегляд" Style="{StaticResource CardTitle}"/>
                     <Border Style="{StaticResource Badge}">
-                        <TextBlock Style="{StaticResource BadgeText}">
-                            <Run Text="{Binding Items.Count, ElementName=RenameList, Mode=OneWay}"/>
-                            <Run Text=" files"/>
-                        </TextBlock>
+                        <TextBlock Text="{Binding PreviewCountText}" Style="{StaticResource BadgeText}"/>
                     </Border>
                 </Grid>
 
                 <!-- Empty-state hint shown when there are no items -->
-                <TextBlock Grid.Row="1" Text="Provide an input to see the rename preview."
+                <TextBlock Grid.Row="1" Text="Виберіть вхідний файл, щоб побачити попередній перегляд."
                            Style="{StaticResource EmptyPreviewHint}"/>
 
                 <ScrollViewer Grid.Row="1" Style="{StaticResource ListScroll}">
@@ -160,11 +157,11 @@
             <CheckBox x:Name="DeleteSourceCheck"
                       Style="{StaticResource Check}"
                       IsChecked="{Binding DeleteSource}"
-                      Content="Delete the original ZIP archive / source file after processing"/>
+                      Content="Видалити вхідний файл (ZIP-архів або PDF) після обробки"/>
             <CheckBox x:Name="CreateSubfolderCheck"
                       Style="{StaticResource Check}"
                       IsChecked="{Binding CreateSubfolder}"
-                      Content="Create a separate subfolder inside the output directory"/>
+                      Content="Створити окрему підпапку в папці призначення"/>
 
             <Button x:Name="StartButton"
                     Content="{Binding RenameButtonText}"

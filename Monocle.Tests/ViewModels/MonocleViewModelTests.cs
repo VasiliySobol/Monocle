@@ -32,7 +32,8 @@ public sealed class MonocleViewModelTests : IDisposable
         // Assert
         Assert.Equal("YYYY.MM", viewModel.NamingPattern);
         Assert.Empty(viewModel.PreviewItems);
-        Assert.Equal("Start renaming", viewModel.RenameButtonText);
+        Assert.Equal("0 файлів", viewModel.PreviewCountText);
+        Assert.Equal("Почати перейменування", viewModel.RenameButtonText);
         Assert.False(viewModel.RenameCommand.CanExecute(null));
     }
 
@@ -48,7 +49,7 @@ public sealed class MonocleViewModelTests : IDisposable
         // Assert
         var item = Assert.Single(_viewModel.PreviewItems);
         Assert.Equal("2026.04 Електроенергія.pdf", item.NewName);
-        Assert.Equal("Rename 1 file", _viewModel.RenameButtonText);
+        Assert.Equal("Перейменувати 1 файл", _viewModel.RenameButtonText);
     }
 
     [Fact]
@@ -81,7 +82,22 @@ public sealed class MonocleViewModelTests : IDisposable
         // Assert
         Assert.Equal(3, _viewModel.PreviewItems.Count);
         Assert.Equal(string.Empty, _viewModel.PreviewItems[2].NewName);
-        Assert.Equal("Rename 2 files", _viewModel.RenameButtonText);
+        Assert.Equal("Перейменувати 2 файли", _viewModel.RenameButtonText);
+    }
+
+    [Fact]
+    public void PreviewCountText_Archive_CountsAllReceipts()
+    {
+        // Arrange
+        var path = TestFiles.WriteZip(_temp.Combine("receipts.zip"),
+            ("electricity.pdf", TestFiles.CreatePdf(ElectricityText)),
+            ("unknown.pdf", TestFiles.CreatePdf("Оплата за інтернет")));
+
+        // Act
+        _viewModel.InputPath = path;
+
+        // Assert
+        Assert.Equal("2 файли", _viewModel.PreviewCountText);
     }
 
     [Fact]
@@ -96,7 +112,7 @@ public sealed class MonocleViewModelTests : IDisposable
 
         // Assert
         Assert.Empty(_viewModel.PreviewItems);
-        Assert.Equal("Start renaming", _viewModel.RenameButtonText);
+        Assert.Equal("Почати перейменування", _viewModel.RenameButtonText);
     }
 
     [Fact]
@@ -112,6 +128,7 @@ public sealed class MonocleViewModelTests : IDisposable
         // Assert
         Assert.Contains(nameof(MonocleViewModel.InputPath), changes);
         Assert.Contains(nameof(MonocleViewModel.PreviewItems), changes);
+        Assert.Contains(nameof(MonocleViewModel.PreviewCountText), changes);
         Assert.Contains(nameof(MonocleViewModel.RenameButtonText), changes);
     }
 

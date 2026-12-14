@@ -31,7 +31,7 @@ Monocle renames Monobank receipts for Ukrainian utilities: a ZIP archive or a si
 - Service keys and period regexes are matched in order and the first match wins, so more specific ones go first
 - A receipt without a period takes the period shared by the others; if there is none, the previous month (the fallback period)
 - The source goes to the Recycle Bin only on request, and only if every receipt was renamed and the archive holds no other files
-- Receipt texts, service and month names are Ukrainian; UI text is English
+- Receipt texts, service and month names are Ukrainian
 
 ## Architecture
 
@@ -54,6 +54,12 @@ Use MVVM pattern:
 - A style may reference only resources declared above it in `Styles.xaml`
 - For the same reason the window's style is set in `<Window.Style>` after `Window.Resources`, not as a `Style` attribute on the window
 - Styles must not use `ElementName` bindings — bind to ViewModel properties instead
+
+## UI language
+
+- All UI text is Ukrainian: the window and the row template in XAML, button text, dialogs and messages in `MonocleViewModel`; code, comments and test names stay English
+- A count must agree with its noun: build it with `UkrainianPluralService.GetForm` (`1 файл`, `2 файли`, `5 файлів`) or put it after a colon (`Перейменовано файлів: 3 з 5`)
+- Pattern tokens stay Latin `YYYY` and `MM`: `NamingPatternService.Sanitize` drops anything else, Cyrillic `РРРР` and `ММ` included
 
 ## Tests
 
