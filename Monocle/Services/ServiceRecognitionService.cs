@@ -16,6 +16,7 @@ public static class ServiceRecognitionService
         ("Опалення та гаряча вода", ["За опалення та гарячу воду"])
     ];
 
+    // Returns the name of the first service whose key occurs in the text (case-insensitive), or null if none matches.
     public static string? Recognize(string text)
     {
         foreach (var (serviceName, keys) in Services)
