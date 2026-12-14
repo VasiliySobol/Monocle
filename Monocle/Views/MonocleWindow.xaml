@@ -8,11 +8,7 @@
         mc:Ignorable="d"
         Title="Monocle"
         Icon="/Images/monocle.ico"
-        Height="880" Width="690"
-        MinHeight="880" MinWidth="690"
-        WindowStartupLocation="CenterScreen"
-        Background="#F4F5F7"
-        FontFamily="Segoe UI">
+        WindowStartupLocation="CenterScreen">
 
     <Window.DataContext>
         <vm:MonocleViewModel/>
@@ -23,180 +19,24 @@
     </Window.InputBindings>
 
     <Window.Resources>
-
-        <!-- ============ Palette ============ -->
-        <SolidColorBrush x:Key="Ink"        Color="#1F2430"/>
-        <SolidColorBrush x:Key="Muted"      Color="#6B7280"/>
-        <SolidColorBrush x:Key="Line"       Color="#E3E6EB"/>
-        <SolidColorBrush x:Key="Surface"    Color="#FFFFFF"/>
-        <SolidColorBrush x:Key="Accent"     Color="#3B6FE0"/>
-        <SolidColorBrush x:Key="AccentDark" Color="#2F59B8"/>
-        <SolidColorBrush x:Key="Field"      Color="#FBFBFC"/>
-        <SolidColorBrush x:Key="OldName"    Color="#9AA1AD"/>
-        <SolidColorBrush x:Key="NewName"    Color="#1F2430"/>
-
-        <!-- ============ Section label ============ -->
-        <Style x:Key="Label" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{StaticResource Muted}"/>
-            <Setter Property="Margin" Value="2,0,0,6"/>
-        </Style>
-
-        <!-- ============ TextBox ============ -->
-        <Style x:Key="Input" TargetType="TextBox">
-            <Setter Property="Height" Value="38"/>
-            <Setter Property="Padding" Value="11,0,11,0"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Foreground" Value="{StaticResource Ink}"/>
-            <Setter Property="Background" Value="{StaticResource Field}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="TextBox">
-                        <Border x:Name="bd"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="8">
-                            <ScrollViewer x:Name="PART_ContentHost"
-                                          Margin="{TemplateBinding Padding}"
-                                          VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource Accent}"/>
-                                <Setter TargetName="bd" Property="Background" Value="{StaticResource Surface}"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- ============ Secondary (browse) button ============ -->
-        <Style x:Key="GhostButton" TargetType="Button">
-            <Setter Property="Height" Value="38"/>
-            <Setter Property="Width" Value="100"/>
-            <Setter Property="Padding" Value="16,0,16,0"/>
-            <Setter Property="Margin" Value="8,0,0,0"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="{StaticResource Ink}"/>
-            <Setter Property="Background" Value="{StaticResource Surface}"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" Background="{TemplateBinding Background}"
-                                BorderBrush="{StaticResource Line}" BorderThickness="1"
-                                CornerRadius="8">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="#F0F2F6"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- ============ Primary (start) button ============ -->
-        <Style x:Key="PrimaryButton" TargetType="Button">
-            <Setter Property="Height" Value="46"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Background" Value="{StaticResource Accent}"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="10">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentDark}"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="bd" Property="Background" Value="#B9C3D6"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <!-- ============ Card surface ============ -->
-        <Style x:Key="Card" TargetType="Border">
-            <Setter Property="Background" Value="{StaticResource Surface}"/>
-            <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="12"/>
-            <Setter Property="Padding" Value="18"/>
-        </Style>
-
-        <!-- ============ Checkbox ============ -->
-        <Style x:Key="Check" TargetType="CheckBox">
-            <Setter Property="Foreground" Value="{StaticResource Ink}"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="Margin" Value="0,0,0,12"/>
-        </Style>
-
-        <!-- ============ Rename-preview row template ============ -->
-        <DataTemplate x:Key="RenameRowTemplate">
-            <Border Background="{StaticResource Field}" BorderBrush="{StaticResource Line}"
-                    BorderThickness="1" CornerRadius="10" Padding="14,11" Margin="0,0,0,8">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-
-                    <!-- Old name -->
-                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                        <TextBlock Text="Original" FontSize="10" Foreground="{StaticResource Muted}"
-                                   Margin="0,0,0,2"/>
-                        <TextBlock Text="{Binding OldName}" FontSize="13"
-                                   Foreground="{StaticResource OldName}"
-                                   TextTrimming="CharacterEllipsis"
-                                   ToolTip="{Binding OldName}"/>
-                    </StackPanel>
-
-                    <!-- Arrow -->
-                    <TextBlock Grid.Column="1" Text="&#x2192;" FontSize="18"
-                               Foreground="{StaticResource Accent}"
-                               Margin="14,0" VerticalAlignment="Center"/>
-
-                    <!-- New name -->
-                    <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                        <TextBlock Text="Renamed" FontSize="10" Foreground="{StaticResource Muted}"
-                                   Margin="0,0,0,2"/>
-                        <TextBlock Text="{Binding NewName}" FontSize="13" FontWeight="SemiBold"
-                                   Foreground="{StaticResource NewName}"
-                                   TextTrimming="CharacterEllipsis"
-                                   ToolTip="{Binding NewName}"/>
-                    </StackPanel>
-                </Grid>
-            </Border>
-        </DataTemplate>
-
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Styles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
     </Window.Resources>
+
+    <!-- Set after Window.Resources: a StaticResource cannot reference resources declared later -->
+    <Window.Style>
+        <StaticResource ResourceKey="MainWindow"/>
+    </Window.Style>
 
     <!-- ===================================================================== -->
 
     <DockPanel>
 
     <!-- ===== Menu bar ===== -->
-    <Menu DockPanel.Dock="Top" Background="#F4F5F7" BorderBrush="{StaticResource Line}"
-          BorderThickness="0,0,0,1" Padding="4,2" FontSize="12">
+    <Menu DockPanel.Dock="Top" Style="{StaticResource MenuBar}">
         <MenuItem Header="_File">
             <MenuItem x:Name="OpenMenuItem"
                       Header="Open ZIP or PDF"
@@ -207,7 +47,7 @@
         </MenuItem>
     </Menu>
 
-    <Grid Margin="22">
+    <Grid Style="{StaticResource Page}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>   <!-- header -->
             <RowDefinition Height="Auto"/>   <!-- input path -->
@@ -218,22 +58,21 @@
         </Grid.RowDefinitions>
 
         <!-- ===== Header ===== -->
-        <StackPanel Grid.Row="0" Margin="0,0,0,18">
-            <TextBlock Text="Monocle" FontSize="22" FontWeight="Bold"
-                       Foreground="{StaticResource Ink}"/>
+        <StackPanel Grid.Row="0" Style="{StaticResource Header}">
+            <TextBlock Text="Monocle" Style="{StaticResource Title}"/>
             <TextBlock Text="Rename Monobank receipt PDF files from a ZIP archive or a single PDF file according to the billing period"
-                       FontSize="13" Foreground="{StaticResource Muted}" Margin="0,2,0,0"/>
+                       Style="{StaticResource Subtitle}"/>
         </StackPanel>
 
         <!-- ===== Input path ===== -->
-        <StackPanel Grid.Row="1" Margin="0,0,0,16">
+        <StackPanel Grid.Row="1" Style="{StaticResource Section}">
             <TextBlock Text="INPUT (ZIP OR PDF FILE)" Style="{StaticResource Label}"/>
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <TextBox x:Name="InputPathTextBox" 
+                <TextBox x:Name="InputPathTextBox"
                          Grid.Column="0"
                          Style="{StaticResource Input}"
                          Text="{Binding InputPath, UpdateSourceTrigger=PropertyChanged}"/>
@@ -246,44 +85,24 @@
         </StackPanel>
 
         <!-- ===== Drag & Drop area ===== -->
-        <Border x:Name="DropZone" 
+        <Border x:Name="DropZone"
                 Grid.Row="2"
-                Margin="0,0,0,16"
-                Height="76"
-                CornerRadius="12"
+                Style="{StaticResource DropZone}"
                 AllowDrop="True"
-                Cursor="Hand"
                 Drop="DropZone_Drop">
             <Border.InputBindings>
                 <MouseBinding MouseAction="LeftClick" Command="{Binding BrowseInputCommand}"/>
             </Border.InputBindings>
-            <Border.Style>
-                <Style TargetType="Border">
-                    <Setter Property="Background" Value="{StaticResource Surface}"/>
-                    <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
-                    <Setter Property="BorderThickness" Value="2"/>
-                    <Style.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Background" Value="#EEF2FB"/>
-                            <Setter Property="BorderBrush" Value="#C2D0F2"/>
-                        </Trigger>
-                    </Style.Triggers>
-                </Style>
-            </Border.Style>
-            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                <TextBlock Text="Drop a ZIP archive or PDF file here"
-                           FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Ink}"
-                           HorizontalAlignment="Center"/>
-                <TextBlock Text="or use Browse above"
-                           FontSize="12" Foreground="{StaticResource Muted}"
-                           HorizontalAlignment="Center" Margin="0,2,0,0"/>
+            <StackPanel Style="{StaticResource Centered}">
+                <TextBlock Text="Drop a ZIP archive or PDF file here" Style="{StaticResource DropZoneTitle}"/>
+                <TextBlock Text="or use Browse above" Style="{StaticResource DropZoneHint}"/>
             </StackPanel>
         </Border>
 
         <!-- ===== Output path + pattern ===== -->
-        <StackPanel Grid.Row="3" Margin="0,0,0,16">
+        <StackPanel Grid.Row="3" Style="{StaticResource Section}">
             <TextBlock Text="OUTPUT FOLDER" Style="{StaticResource Label}"/>
-            <Grid Margin="0,0,0,14">
+            <Grid Style="{StaticResource SpacedFieldRow}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
@@ -303,24 +122,21 @@
             <TextBox x:Name="PatternBox" Style="{StaticResource Input}"
                      Text="{Binding NamingPattern, UpdateSourceTrigger=PropertyChanged}"/>
             <TextBlock Text="Date part of the file name; the receipt purpose is added automatically. YYYY and MM are replaced with the year and month of the billing period stated in the receipt. A receipt without a period takes the period shared by the other receipts, otherwise the previous month is used. A year and/or month can also be written explicitly"
-                       FontSize="11" Foreground="{StaticResource Muted}" Margin="2,5,0,0" TextWrapping="Wrap"/>
+                       Style="{StaticResource Hint}"/>
         </StackPanel>
 
         <!-- ===== Rename preview (modern list, not a table) ===== -->
-        <Border Grid.Row="4" Style="{StaticResource Card}" Margin="0,0,0,16">
+        <Border Grid.Row="4" Style="{StaticResource SectionCard}">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <Grid Grid.Row="0" Margin="0,0,0,12">
-                    <TextBlock Text="Preview" FontSize="14" FontWeight="SemiBold"
-                               Foreground="{StaticResource Ink}" VerticalAlignment="Center"/>
-                    <Border HorizontalAlignment="Right" Background="#EEF2FB" CornerRadius="20"
-                            Padding="10,3">
-                        <TextBlock VerticalAlignment="Center" FontSize="12"
-                                   Foreground="{StaticResource Accent}" FontWeight="SemiBold">
+                <Grid Grid.Row="0" Style="{StaticResource CardHeader}">
+                    <TextBlock Text="Preview" Style="{StaticResource CardTitle}"/>
+                    <Border Style="{StaticResource Badge}">
+                        <TextBlock Style="{StaticResource BadgeText}">
                             <Run Text="{Binding Items.Count, ElementName=RenameList, Mode=OneWay}"/>
                             <Run Text=" files"/>
                         </TextBlock>
@@ -329,24 +145,12 @@
 
                 <!-- Empty-state hint shown when there are no items -->
                 <TextBlock Grid.Row="1" Text="Provide an input to see the rename preview."
-                           FontSize="13" Foreground="{StaticResource Muted}"
-                           HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="Visibility" Value="Collapsed"/>
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding Items.Count, ElementName=RenameList}" Value="0">
-                                    <Setter Property="Visibility" Value="Visible"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </TextBlock.Style>
-                </TextBlock>
+                           Style="{StaticResource EmptyPreviewHint}"/>
 
-                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <ScrollViewer Grid.Row="1" Style="{StaticResource ListScroll}">
                     <ItemsControl x:Name="RenameList"
                                   ItemsSource="{Binding PreviewItems}"
-                                  ItemTemplate="{StaticResource RenameRowTemplate}"/>
+                                  Style="{StaticResource RenameList}"/>
                 </ScrollViewer>
             </Grid>
         </Border>
@@ -365,8 +169,7 @@
             <Button x:Name="StartButton"
                     Content="{Binding RenameButtonText}"
                     Style="{StaticResource PrimaryButton}"
-                    Command="{Binding RenameCommand}"
-                    Margin="0,6,0,0"/>
+                    Command="{Binding RenameCommand}"/>
         </StackPanel>
 
     </Grid>
