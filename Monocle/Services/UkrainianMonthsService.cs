@@ -37,6 +37,7 @@ public static class UkrainianMonthsService
 
     public static IReadOnlyList<string> Genitive => GenitiveNames;
 
+    // Returns the nominative month name for the month number (1-12), e.g. "Червень" for 6.
     public static string GetName(int month)
     {
         return NominativeNames[month - 1];
