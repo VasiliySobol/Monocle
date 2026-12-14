@@ -26,7 +26,7 @@ public class UkrainianMonthsServiceTests
         var exception = Record.Exception(() => UkrainianMonthsService.GetName(month));
 
         // Assert
-        Assert.IsType<IndexOutOfRangeException>(exception);
+        Assert.IsType<ArgumentOutOfRangeException>(exception);
     }
 
     [Theory]

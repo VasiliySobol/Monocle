@@ -35,11 +35,14 @@ public static class UkrainianMonthsService
         "грудня"
     ];
 
-    public static IReadOnlyList<string> Genitive => GenitiveNames;
+    public static IReadOnlyList<string> Genitive { get; } = Array.AsReadOnly(GenitiveNames);
 
     // Returns the nominative month name for the month number (1-12), e.g. "Червень" for 6.
     public static string GetName(int month)
     {
+        ArgumentOutOfRangeException.ThrowIfLessThan(month, 1);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(month, NominativeNames.Length);
+
         return NominativeNames[month - 1];
     }
 
