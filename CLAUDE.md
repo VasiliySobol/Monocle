@@ -1,6 +1,6 @@
 # Monocle
 
-Light and smart converter for bank receipt PDFs.
+Light and smart converter for Monobank receipt PDFs.
 
 ## Stack
 
