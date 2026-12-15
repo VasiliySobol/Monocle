@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Runtime.CompilerServices;
 using System.Windows;
@@ -7,6 +8,7 @@ using Microsoft.Win32;
 using Monocle.Commands;
 using Monocle.Models;
 using Monocle.Services;
+using Monocle.Views;
 
 namespace Monocle.ViewModels;
 
@@ -114,20 +116,24 @@ public class MonocleViewModel : INotifyPropertyChanged
     #endregion
 
     #region Commands
+    public ICommand AboutCommand { get; }
     public ICommand BrowseInputCommand { get; }
     public ICommand BrowseOutputCommand { get; }
     public ICommand DropInputCommand { get; }
     public ICommand ExitCommand { get; }
+    public ICommand OpenLinkCommand { get; }
     public ICommand RenameCommand { get; }
     #endregion
 
     #region Constructors
     public MonocleViewModel()
     {
+        AboutCommand = new AboutCommand(ShowAbout);
         BrowseInputCommand = new BrowseCommand(BrowseInput);
         BrowseOutputCommand = new BrowseCommand(BrowseOutput);
         DropInputCommand = new DropCommand(path => InputPath = path);
         ExitCommand = new ExitCommand(Exit);
+        OpenLinkCommand = new OpenLinkCommand(OpenLink);
         RenameCommand = new RenameCommand(Rename, CanRename);
     }
     #endregion
@@ -241,6 +247,17 @@ public class MonocleViewModel : INotifyPropertyChanged
     private bool CanRename()
     {
         return ReceiptSourceService.IsSupported(_inputPath) && Directory.Exists(_outputPath);
+    }
+
+    private void ShowAbout()
+    {
+        new AboutWindow { Owner = Application.Current.MainWindow, DataContext = this }.ShowDialog();
+    }
+
+    // UseShellExecute hands the URL to the default browser; without it Process.Start looks for an executable.
+    private static void OpenLink(string url)
+    {
+        Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
     }
 
     private void Exit()

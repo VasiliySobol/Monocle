@@ -47,7 +47,7 @@ Use MVVM pattern:
 
 ## Styling
 
-- All colors, styles and data templates live in `Views/Styles.xaml`, merged into `MonocleWindow.xaml` via `Window.Resources`
+- All colors, styles and data templates live in `Views/Styles.xaml`, merged into every window (`MonocleWindow.xaml`, `AboutWindow.xaml`) via `Window.Resources`
 - Components set only `Style="{StaticResource ...}"`; visual properties (colors, fonts, sizes, margins, paddings) go into a named style, not inline
 - Left on the element: layout placement (`Grid.Row`, `Grid.Column`, `DockPanel.Dock`), `x:Name`, content, bindings and behavior (`Command`, `AllowDrop`, events)
 - Colors are palette brushes (`Ink`, `Muted`, `Accent`, ...) defined at the top of `Styles.xaml`; no hex values in styles or views
@@ -57,7 +57,7 @@ Use MVVM pattern:
 
 ## UI language
 
-- All UI text is Ukrainian: the window and the row template in XAML, button text, dialogs and messages in `MonocleViewModel`; code, comments and test names stay English
+- All UI text is Ukrainian: the windows and the row template in XAML, button text, dialogs and messages in `MonocleViewModel`; code, comments and test names stay English
 - A count must agree with its noun: build it with `UkrainianPluralService.GetForm` (`1 файл`, `2 файли`, `5 файлів`) or put it after a colon (`Перейменовано файлів: 3 з 5`)
 - Pattern tokens stay Latin `YYYY` and `MM`: `NamingPatternService.Sanitize` drops anything else, Cyrillic `РРРР` and `ММ` included
 

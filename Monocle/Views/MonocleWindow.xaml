@@ -45,6 +45,9 @@
             <Separator/>
             <MenuItem x:Name="ExitMenuItem" Header="Вихід" Command="{Binding ExitCommand}"/>
         </MenuItem>
+        <MenuItem Header="_Інфо">
+            <MenuItem x:Name="AboutMenuItem" Header="Довідка" Command="{Binding AboutCommand}"/>
+        </MenuItem>
     </Menu>
 
     <Grid Style="{StaticResource Page}">

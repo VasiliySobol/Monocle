@@ -1,0 +1,45 @@
+<Window x:Class="Monocle.Views.AboutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Довідка"
+        Icon="/Images/monocle.ico"
+        WindowStartupLocation="CenterOwner">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Styles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <!-- Set after Window.Resources: a StaticResource cannot reference resources declared later -->
+    <Window.Style>
+        <StaticResource ResourceKey="AboutWindow"/>
+    </Window.Style>
+
+    <StackPanel Style="{StaticResource AboutPage}">
+        <TextBlock Text="Monocle" Style="{StaticResource Title}"/>
+        <TextBlock Text="Версія 1.0.0" Style="{StaticResource AboutVersion}"/>
+
+        <TextBlock Text="Перейменовує PDF-квитанції monobank за датою та призначенням платежу.&#10;Файли обробляються лише на цьому комп’ютері й нікуди не надсилаються."
+                   Style="{StaticResource AboutText}"/>
+        <TextBlock Text="Monocle - незалежний проєкт, не пов’язаний з monobank і не схвалений банком."
+                   Style="{StaticResource AboutText}"/>
+        <TextBlock Text="Створено на .NET та WPF із використанням бібліотеки PdfPig (Apache License 2.0)."
+                   Style="{StaticResource AboutText}"/>
+
+        <TextBlock Style="{StaticResource AboutFooter}">
+            <Run Text="© 2026 Vasyl Sobol"/>
+            <LineBreak/>
+            <Hyperlink Style="{StaticResource Link}"
+                       Command="{Binding OpenLinkCommand}"
+                       CommandParameter="https://soboldev.com">soboldev.com</Hyperlink>
+            <Run Text=" · GitHub"/>
+        </TextBlock>
+        <Button x:Name="CloseButton"
+                Content="Закрити"
+                Style="{StaticResource DialogButton}"
+                IsCancel="True"/>
+    </StackPanel>
+</Window>
