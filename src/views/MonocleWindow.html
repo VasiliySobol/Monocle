@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'"
+    />
+    <title>Monocle</title>
+    <link rel="stylesheet" href="./Styles.css" />
+    <script type="module" src="./MonocleWindow.ts"></script>
+  </head>
+  <body>
+    <main class="page">
+      <!-- ===== Header ===== -->
+      <header class="header">
+        <h1 class="title">Monocle</h1>
+        <p class="subtitle" data-text="Subtitle"></p>
+      </header>
+
+      <!-- ===== Input path ===== -->
+      <section class="section">
+        <label class="label" for="input-path" data-text="InputLabel"></label>
+        <div class="field-row">
+          <input id="input-path" class="input" type="text" spellcheck="false" data-bind="inputPath" />
+          <button class="ghost-button" type="button" data-command="browseInputCommand" data-text="Browse"></button>
+        </div>
+      </section>
+
+      <!-- ===== Drag & Drop area ===== -->
+      <div id="drop-zone" class="drop-zone" data-command="browseInputCommand">
+        <p class="drop-zone-title" data-text="DropTitle"></p>
+        <p class="drop-zone-hint" data-text="DropHint"></p>
+      </div>
+
+      <!-- ===== Output path + pattern ===== -->
+      <section class="section">
+        <label class="label" for="output-path" data-text="OutputLabel"></label>
+        <div class="field-row spaced-field-row">
+          <input id="output-path" class="input" type="text" spellcheck="false" data-bind="outputPath" />
+          <button class="ghost-button" type="button" data-command="browseOutputCommand" data-text="Browse"></button>
+        </div>
+
+        <label class="label" for="naming-pattern" data-text="PatternLabel"></label>
+        <input id="naming-pattern" class="input" type="text" spellcheck="false" data-bind="namingPattern" />
+        <p class="hint" data-text="PatternHint"></p>
+      </section>
+
+      <!-- ===== Rename preview ===== -->
+      <section class="card section-card preview">
+        <div class="card-header">
+          <h2 class="card-title" data-text="PreviewTitle"></h2>
+          <span class="badge" data-bind="previewCountText"></span>
+        </div>
+
+        <div class="list-area">
+          <!-- Styles.css shows the hint only while the list is empty, so the list must hold no whitespace -->
+          <p class="empty-preview-hint" data-text="PreviewEmpty"></p>
+          <ul class="rename-list" data-items="previewItems" data-template="rename-row"></ul>
+        </div>
+      </section>
+
+      <!-- Rename-preview row: the old name, an arrow and the new name -->
+      <template id="rename-row">
+        <li class="row-card">
+          <div class="row-column">
+            <span class="row-caption" data-text="RowCurrentName"></span>
+            <span class="old-name" data-item-text="oldName" data-item-title="oldName"></span>
+          </div>
+          <span class="row-arrow">→</span>
+          <div class="row-column">
+            <span class="row-caption" data-text="RowNewName"></span>
+            <span class="new-name" data-item-text="newName" data-item-title="newName"></span>
+          </div>
+        </li>
+      </template>
+
+      <!-- ===== Options + start ===== -->
+      <div class="options">
+        <label class="check">
+          <input type="checkbox" data-bind="deleteSource" />
+          <span data-text="DeleteSource"></span>
+        </label>
+        <label class="check">
+          <input type="checkbox" data-bind="createSubfolder" />
+          <span data-text="CreateSubfolder"></span>
+        </label>
+
+        <button
+          class="primary-button"
+          type="button"
+          data-command="renameCommand"
+          data-bind="renameButtonText"
+        ></button>
+      </div>
+    </main>
+  </body>
+</html>

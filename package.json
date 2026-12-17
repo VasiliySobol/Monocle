@@ -1,0 +1,55 @@
+{
+  "name": "monocle",
+  "productName": "Monocle",
+  "version": "1.0.0",
+  "description": "Light and smart converter for Monobank receipt PDFs",
+  "author": "Vasyl Sobol",
+  "private": true,
+  "type": "module",
+  "main": "./out/main/main.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "start": "electron-vite preview",
+    "build": "npm run typecheck && electron-vite build",
+    "typecheck": "tsc --noEmit --composite false -p tsconfig.node.json && tsc --noEmit --composite false -p tsconfig.web.json",
+    "test": "vitest run",
+    "dist": "npm run build && electron-builder --win"
+  },
+  "dependencies": {
+    "jszip": "^3.10.2",
+    "pdfjs-dist": "^6.5.438"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/pdfkit": "^0.17.7",
+    "electron": "^45.8.1",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "happy-dom": "^21.0.4",
+    "pdfkit": "^0.21.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  },
+  "build": {
+    "appId": "com.soboldev.monocle",
+    "productName": "Monocle",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "out/**",
+      "resources/**",
+      "!node_modules/@napi-rs/**",
+      "!node_modules/pdfjs-dist/build/**",
+      "!node_modules/pdfjs-dist/web/**",
+      "!node_modules/pdfjs-dist/legacy/web/**",
+      "!node_modules/pdfjs-dist/types/**",
+      "!node_modules/**/*.map"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "resources/monocle.ico"
+    }
+  }
+}

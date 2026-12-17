@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    // No Node types: the page runs sandboxed, so its code cannot use Node globals such as process or Buffer
+    "types": []
+  },
+  "include": ["src/views/**/*", "src/viewmodels/**/*", "src/commands/**/*", "src/models/**/*", "src/api/**/*"]
+}
