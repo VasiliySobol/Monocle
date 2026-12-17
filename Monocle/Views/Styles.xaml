@@ -322,7 +322,9 @@
 
                 <!-- Old name -->
                 <StackPanel Grid.Column="0" Style="{StaticResource RowColumn}">
-                    <TextBlock Text="Поточна назва" Style="{StaticResource RowCaption}"/>
+                    <!-- The row's DataContext is a RenameEntry, so the UI texts come from the list's ViewModel -->
+                    <TextBlock Text="{Binding DataContext.Text[RowCurrentName], RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                               Style="{StaticResource RowCaption}"/>
                     <TextBlock Text="{Binding OldName}" ToolTip="{Binding OldName}"
                                Style="{StaticResource OldNameText}"/>
                 </StackPanel>
@@ -332,7 +334,8 @@
 
                 <!-- New name -->
                 <StackPanel Grid.Column="2" Style="{StaticResource RowColumn}">
-                    <TextBlock Text="Нова назва" Style="{StaticResource RowCaption}"/>
+                    <TextBlock Text="{Binding DataContext.Text[RowNewName], RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                               Style="{StaticResource RowCaption}"/>
                     <TextBlock Text="{Binding NewName}" ToolTip="{Binding NewName}"
                                Style="{StaticResource NewNameText}"/>
                 </StackPanel>

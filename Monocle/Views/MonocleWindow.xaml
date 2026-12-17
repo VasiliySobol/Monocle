@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Monocle.Views"
         xmlns:vm="clr-namespace:Monocle.ViewModels"
+        xmlns:models="clr-namespace:Monocle.Models"
         mc:Ignorable="d"
         Title="Monocle"
         Icon="/Images/monocle.ico"
@@ -37,16 +38,31 @@
 
     <!-- ===== Menu bar ===== -->
     <Menu DockPanel.Dock="Top" Style="{StaticResource MenuBar}">
-        <MenuItem Header="_Файл">
+        <MenuItem Header="{Binding Text[MenuFile]}">
             <MenuItem x:Name="OpenMenuItem"
-                      Header="Відкрити ZIP або PDF"
+                      Header="{Binding Text[MenuOpen]}"
                       InputGestureText="Ctrl+O"
                       Command="{Binding BrowseInputCommand}"/>
             <Separator/>
-            <MenuItem x:Name="ExitMenuItem" Header="Вихід" Command="{Binding ExitCommand}"/>
+            <MenuItem x:Name="ExitMenuItem" Header="{Binding Text[MenuExit]}" Command="{Binding ExitCommand}"/>
         </MenuItem>
-        <MenuItem Header="_Інфо">
-            <MenuItem x:Name="AboutMenuItem" Header="Довідка" Command="{Binding AboutCommand}"/>
+        <MenuItem Header="{Binding Text[MenuSettings]}">
+            <!-- Language names are written in their own language, so they never change -->
+            <MenuItem x:Name="LanguageMenuItem" Header="{Binding Text[MenuLanguage]}">
+                <MenuItem x:Name="UkrainianMenuItem"
+                          Header="Українська"
+                          IsChecked="{Binding IsUkrainian, Mode=OneWay}"
+                          Command="{Binding SetLanguageCommand}"
+                          CommandParameter="{x:Static models:UiLanguage.Ukrainian}"/>
+                <MenuItem x:Name="EnglishMenuItem"
+                          Header="English"
+                          IsChecked="{Binding IsEnglish, Mode=OneWay}"
+                          Command="{Binding SetLanguageCommand}"
+                          CommandParameter="{x:Static models:UiLanguage.English}"/>
+            </MenuItem>
+        </MenuItem>
+        <MenuItem Header="{Binding Text[MenuHelp]}">
+            <MenuItem x:Name="AboutMenuItem" Header="{Binding Text[MenuAbout]}" Command="{Binding AboutCommand}"/>
         </MenuItem>
     </Menu>
 
@@ -63,13 +79,13 @@
         <!-- ===== Header ===== -->
         <StackPanel Grid.Row="0" Style="{StaticResource Header}">
             <TextBlock Text="Monocle" Style="{StaticResource Title}"/>
-            <TextBlock Text="Перейменовує PDF-квитанції Monobank із ZIP-архіву або окремого PDF-файлу за розрахунковим періодом"
+            <TextBlock Text="{Binding Text[Subtitle]}"
                        Style="{StaticResource Subtitle}"/>
         </StackPanel>
 
         <!-- ===== Input path ===== -->
         <StackPanel Grid.Row="1" Style="{StaticResource Section}">
-            <TextBlock Text="ВХІДНИЙ ФАЙЛ (ZIP АБО PDF)" Style="{StaticResource Label}"/>
+            <TextBlock Text="{Binding Text[InputLabel]}" Style="{StaticResource Label}"/>
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -81,7 +97,7 @@
                          Text="{Binding InputPath, UpdateSourceTrigger=PropertyChanged}"/>
                 <Button x:Name="BrowseInputPathButton"
                         Grid.Column="1"
-                        Content="Огляд..."
+                        Content="{Binding Text[Browse]}"
                         Style="{StaticResource GhostButton}"
                         Command="{Binding BrowseInputCommand}"/>
             </Grid>
@@ -97,14 +113,14 @@
                 <MouseBinding MouseAction="LeftClick" Command="{Binding BrowseInputCommand}"/>
             </Border.InputBindings>
             <StackPanel Style="{StaticResource Centered}">
-                <TextBlock Text="Перетягніть сюди ZIP-архів або PDF-файл" Style="{StaticResource DropZoneTitle}"/>
-                <TextBlock Text="або скористайтеся кнопкою «Огляд...» вище" Style="{StaticResource DropZoneHint}"/>
+                <TextBlock Text="{Binding Text[DropTitle]}" Style="{StaticResource DropZoneTitle}"/>
+                <TextBlock Text="{Binding Text[DropHint]}" Style="{StaticResource DropZoneHint}"/>
             </StackPanel>
         </Border>
 
         <!-- ===== Output path + pattern ===== -->
         <StackPanel Grid.Row="3" Style="{StaticResource Section}">
-            <TextBlock Text="ПАПКА ПРИЗНАЧЕННЯ" Style="{StaticResource Label}"/>
+            <TextBlock Text="{Binding Text[OutputLabel]}" Style="{StaticResource Label}"/>
             <Grid Style="{StaticResource SpacedFieldRow}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -116,15 +132,15 @@
                          Text="{Binding OutputPath, UpdateSourceTrigger=PropertyChanged}"/>
                 <Button x:Name="BrowseOutputPathButton"
                         Grid.Column="1"
-                        Content="Огляд..."
+                        Content="{Binding Text[Browse]}"
                         Style="{StaticResource GhostButton}"
                         Command="{Binding BrowseOutputCommand}"/>
             </Grid>
 
-            <TextBlock Text="ШАБЛОН ДАТИ В НАЗВІ ФАЙЛУ" Style="{StaticResource Label}"/>
+            <TextBlock Text="{Binding Text[PatternLabel]}" Style="{StaticResource Label}"/>
             <TextBox x:Name="PatternBox" Style="{StaticResource Input}"
                      Text="{Binding NamingPattern, UpdateSourceTrigger=PropertyChanged}"/>
-            <TextBlock Text="Частина назви файлу з датою; призначення платежу додається після них автоматично. YYYY і MM (латиницею) замінюються роком і місяцем розрахункового періоду, зазначеного в квитанції. Квитанція без періоду отримує період, спільний для решти квитанцій, а якщо такого немає - попередній місяць. Рік і/або місяць можна вказати явно"
+            <TextBlock Text="{Binding Text[PatternHint]}"
                        Style="{StaticResource Hint}"/>
         </StackPanel>
 
@@ -137,14 +153,14 @@
                 </Grid.RowDefinitions>
 
                 <Grid Grid.Row="0" Style="{StaticResource CardHeader}">
-                    <TextBlock Text="Попередній перегляд" Style="{StaticResource CardTitle}"/>
+                    <TextBlock Text="{Binding Text[PreviewTitle]}" Style="{StaticResource CardTitle}"/>
                     <Border Style="{StaticResource Badge}">
                         <TextBlock Text="{Binding PreviewCountText}" Style="{StaticResource BadgeText}"/>
                     </Border>
                 </Grid>
 
                 <!-- Empty-state hint shown when there are no items -->
-                <TextBlock Grid.Row="1" Text="Виберіть вхідний файл, щоб побачити попередній перегляд."
+                <TextBlock Grid.Row="1" Text="{Binding Text[PreviewEmpty]}"
                            Style="{StaticResource EmptyPreviewHint}"/>
 
                 <ScrollViewer Grid.Row="1" Style="{StaticResource ListScroll}">
@@ -160,11 +176,11 @@
             <CheckBox x:Name="DeleteSourceCheck"
                       Style="{StaticResource Check}"
                       IsChecked="{Binding DeleteSource}"
-                      Content="Видалити вхідний файл (ZIP-архів або PDF) після обробки"/>
+                      Content="{Binding Text[DeleteSource]}"/>
             <CheckBox x:Name="CreateSubfolderCheck"
                       Style="{StaticResource Check}"
                       IsChecked="{Binding CreateSubfolder}"
-                      Content="Створити окрему підпапку в папці призначення"/>
+                      Content="{Binding Text[CreateSubfolder]}"/>
 
             <Button x:Name="StartButton"
                     Content="{Binding RenameButtonText}"

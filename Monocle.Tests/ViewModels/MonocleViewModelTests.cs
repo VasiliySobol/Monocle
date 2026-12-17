@@ -1,4 +1,5 @@
 using System.IO;
+using Monocle.Models;
 using Monocle.Services;
 using Monocle.Tests.TestUtilities;
 using Monocle.ViewModels;
@@ -251,5 +252,59 @@ public sealed class MonocleViewModelTests : IDisposable
 
         // Assert
         Assert.Equal(string.Empty, _viewModel.InputPath);
+    }
+
+    [Fact]
+    public void NewViewModel_IsUkrainian()
+    {
+        // Assert
+        Assert.True(_viewModel.IsUkrainian);
+        Assert.False(_viewModel.IsEnglish);
+        Assert.Equal("_Файл", _viewModel.Text["MenuFile"]);
+    }
+
+    [Fact]
+    public void SetLanguageCommand_English_TranslatesTexts()
+    {
+        // Arrange
+        _viewModel.InputPath = TestFiles.WriteZip(_temp.Combine("receipts.zip"),
+            ("electricity.pdf", TestFiles.CreatePdf(ElectricityText)),
+            ("gas.pdf", TestFiles.CreatePdf("Плата за спожитий газ")));
+        var changes = RecordPropertyChanges();
+
+        // Act
+        _viewModel.SetLanguageCommand.Execute(UiLanguage.English);
+
+        // Assert
+        Assert.True(_viewModel.IsEnglish);
+        Assert.Equal("_File", _viewModel.Text["MenuFile"]);
+        Assert.Equal("2 files", _viewModel.PreviewCountText);
+        Assert.Equal("Rename 2 files", _viewModel.RenameButtonText);
+        Assert.Contains(nameof(MonocleViewModel.Text), changes);
+        Assert.Contains(nameof(MonocleViewModel.RenameButtonText), changes);
+    }
+
+    [Fact]
+    public void SetLanguageCommand_English_KeepsUkrainianFileNames()
+    {
+        // Arrange
+        _viewModel.InputPath = TestFiles.WritePdf(_temp.Combine("receipt.pdf"), ElectricityText);
+
+        // Act
+        _viewModel.SetLanguageCommand.Execute(UiLanguage.English);
+
+        // Assert
+        var item = Assert.Single(_viewModel.PreviewItems);
+        Assert.Equal("2026.04 Електроенергія.pdf", item.NewName);
+    }
+
+    [Fact]
+    public void SetLanguageCommand_NotALanguage_IsIgnored()
+    {
+        // Act
+        _viewModel.SetLanguageCommand.Execute("English");
+
+        // Assert
+        Assert.True(_viewModel.IsUkrainian);
     }
 }

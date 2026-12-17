@@ -57,8 +57,14 @@ Use MVVM pattern:
 
 ## UI language
 
-- All UI text is Ukrainian: the windows and the row template in XAML, button text, dialogs and messages in `MonocleViewModel`; code, comments and test names stay English
-- A count must agree with its noun: build it with `UkrainianPluralService.GetForm` (`1 файл`, `2 файли`, `5 файлів`) or put it after a colon (`Перейменовано файлів: 3 з 5`)
+- The UI is Ukrainian by default and switches to English at runtime via Налаштування → Мова
+- Menus follow Windows conventions: Файл (open, exit), Налаштування (language), Довідка → Про програму; an item that opens a dialog for input ends with "..."
+- Every UI text lives in `UiTextService` with the same key in both language dictionaries (`UiTextServiceTests` checks this); never hardcode UI text in XAML or the ViewModel
+- XAML binds `{Binding Text[Key]}`; inside the row template the DataContext is a `RenameEntry`, so bind `DataContext.Text[Key]` with `RelativeSource AncestorType=ItemsControl`
+- The ViewModel reads `Text["Key"]`; on a language switch `SetLanguage` raises `PropertyChanged` for `Text` and for every computed text property
+- Service, month and subfolder names are data for file names, not UI: they stay Ukrainian in any language
+- Code, comments and test names stay English
+- A count must agree with its noun: use `UiTextService.FormatFileCount` (`1 файл`, `2 файли`, `5 файлів` / `1 file`, `2 files`) or put it after a colon (`Перейменовано файлів: 3 з 5`)
 - Pattern tokens stay Latin `YYYY` and `MM`: `NamingPatternService.Sanitize` drops anything else, Cyrillic `РРРР` and `ММ` included
 
 ## Tests
@@ -68,7 +74,6 @@ Use MVVM pattern:
 - Each test is split by `// Arrange`, `// Act`, `// Assert` comments; `// Arrange` is left out when there is nothing to set up
 - No binary fixtures: `TestUtilities/TestFiles` generates PDFs and ZIPs at runtime, `TestUtilities/TempDirectory` gives a folder deleted on `Dispose` (such test classes are `sealed` and `IDisposable`)
 - Tests never run code that opens a dialog, shows a `MessageBox` or shuts the app down, and never let `RenameService` really delete the source: it would land in the Recycle Bin
-
 ## Comments
 
 - Use `//` comments, not `///` XML docs

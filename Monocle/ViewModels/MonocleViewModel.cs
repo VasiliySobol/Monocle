@@ -21,6 +21,7 @@ public class MonocleViewModel : INotifyPropertyChanged
     private string _inputPath = string.Empty;
     private string _outputPath = string.Empty;
     private string _namingPattern = "YYYY.MM";
+    private UiLanguage _language = UiLanguage.Ukrainian;
     private DateOnly _fallbackPeriod;
     private List<RenameEntry> _recognizedEntries = [];
     private List<RenameEntry> _previewItems = [];
@@ -31,6 +32,13 @@ public class MonocleViewModel : INotifyPropertyChanged
     #endregion
 
     #region Properties
+    // The views bind to Text[Key], so raising PropertyChanged for Text re-reads every label at once.
+    public IReadOnlyDictionary<string, string> Text => UiTextService.For(_language);
+
+    public bool IsUkrainian => _language == UiLanguage.Ukrainian;
+
+    public bool IsEnglish => _language == UiLanguage.English;
+
     public string InputPath
     {
         get => _inputPath;
@@ -64,12 +72,12 @@ public class MonocleViewModel : INotifyPropertyChanged
         {
             if (!ReceiptSourceService.IsSupported(_inputPath))
             {
-                return "Почати перейменування";
+                return Text["StartRenaming"];
             }
 
             var count = _previewItems.Count(entry => !string.IsNullOrWhiteSpace(entry.NewName));
 
-            return $"Перейменувати {FormatFileCount(count)}";
+            return string.Format(Text["RenameFiles"], FormatFileCount(count));
         }
     }
 
@@ -123,6 +131,7 @@ public class MonocleViewModel : INotifyPropertyChanged
     public ICommand ExitCommand { get; }
     public ICommand OpenLinkCommand { get; }
     public ICommand RenameCommand { get; }
+    public ICommand SetLanguageCommand { get; }
     #endregion
 
     #region Constructors
@@ -135,6 +144,7 @@ public class MonocleViewModel : INotifyPropertyChanged
         ExitCommand = new ExitCommand(Exit);
         OpenLinkCommand = new OpenLinkCommand(OpenLink);
         RenameCommand = new RenameCommand(Rename, CanRename);
+        SetLanguageCommand = new LanguageCommand(SetLanguage);
     }
     #endregion
 
@@ -143,8 +153,8 @@ public class MonocleViewModel : INotifyPropertyChanged
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Виберіть ZIP-архів або PDF-файл",
-            Filter = "Підтримувані файли (*.zip;*.pdf)|*.zip;*.pdf|ZIP-архіви (*.zip)|*.zip|PDF-файли (*.pdf)|*.pdf"
+            Title = Text["OpenInputTitle"],
+            Filter = Text["OpenInputFilter"]
         };
 
         if (dialog.ShowDialog() == true)
@@ -157,7 +167,7 @@ public class MonocleViewModel : INotifyPropertyChanged
     {
         var dialog = new OpenFolderDialog
         {
-            Title = "Виберіть папку призначення"
+            Title = Text["OpenOutputTitle"]
         };
 
         if (dialog.ShowDialog() == true)
@@ -188,9 +198,19 @@ public class MonocleViewModel : INotifyPropertyChanged
             .ToList();
     }
 
-    private static string FormatFileCount(int count)
+    private string FormatFileCount(int count)
     {
-        return $"{count} {UkrainianPluralService.GetForm(count, "файл", "файли", "файлів")}";
+        return UiTextService.FormatFileCount(_language, count);
+    }
+
+    private void SetLanguage(UiLanguage language)
+    {
+        _language = language;
+        OnPropertyChanged(nameof(Text));
+        OnPropertyChanged(nameof(IsUkrainian));
+        OnPropertyChanged(nameof(IsEnglish));
+        OnPropertyChanged(nameof(PreviewCountText));
+        OnPropertyChanged(nameof(RenameButtonText));
     }
 
     private void Rename()
@@ -207,40 +227,39 @@ public class MonocleViewModel : INotifyPropertyChanged
             };
             var result = RenameService.Rename(_inputPath, options, _previewItems);
 
-            var message = $"Перейменовано файлів: {result.RenamedCount} з {result.TotalCount}.\n" +
-                          $"Папка призначення: {result.TargetDirectory}";
+            var message = string.Format(Text["ResultSummary"], result.RenamedCount, result.TotalCount, result.TargetDirectory);
 
             if (result.RenamedCount < result.TotalCount)
             {
-                message += "\nДеякі файли не розпізнано, тому їх пропущено.";
+                message += "\n" + Text["ResultSkipped"];
             }
 
             if (_deleteSource)
             {
                 if (result.SourceDeleted)
                 {
-                    message += "\nВхідний файл видалено.";
+                    message += "\n" + Text["SourceDeleted"];
                 }
                 else if (result.RenamedCount < result.TotalCount)
                 {
-                    message += "\nВхідний файл залишено, бо перейменовано не всі файли.";
+                    message += "\n" + Text["SourceKeptNotAllRenamed"];
                 }
                 else if (result.SourceHasOtherFiles)
                 {
-                    message += "\nВхідний файл залишено, бо він містить не лише PDF-файли.";
+                    message += "\n" + Text["SourceKeptOtherFiles"];
                 }
                 else
                 {
-                    message += "\nНе вдалося видалити вхідний файл.";
+                    message += "\n" + Text["SourceNotDeleted"];
                 }
             }
 
             var icon = result.RenamedCount == result.TotalCount ? MessageBoxImage.Information : MessageBoxImage.Warning;
-            MessageBox.Show(message, "Результат перейменування", MessageBoxButton.OK, icon);
+            MessageBox.Show(message, Text["ResultCaption"], MessageBoxButton.OK, icon);
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Помилка перейменування:\n{ex.Message}", "Результат перейменування", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(string.Format(Text["RenameFailed"], ex.Message), Text["ResultCaption"], MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
