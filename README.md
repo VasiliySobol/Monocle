@@ -41,6 +41,10 @@ dotnet test Monocle.sln
 - `Monocle/` — the WPF app (MVVM): `Models/`, `ViewModels/`, `Commands/`, `Services/` (domain logic), `Views/`
 - `Monocle.Tests/` — xUnit tests mirroring the app folders. Test PDFs and ZIPs are generated in code, not stored as fixtures
 
+## License
+
+Monocle is released under the MIT License, Copyright (c) 2026 Vasyl Sobol. See [LICENSE](LICENSE) for the full text.
+
 ## Credits
 
 Built with .NET and WPF using the [PdfPig](https://github.com/UglyToad/PdfPig) library (Apache License 2.0).
