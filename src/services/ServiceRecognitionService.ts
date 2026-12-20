@@ -12,16 +12,21 @@ const services: ReadonlyArray<readonly [serviceName: string, keys: readonly stri
 ];
 
 export class ServiceRecognitionService {
-  // Returns the name of the first service whose key occurs in the text (case-insensitive), or null if none matches.
+  // Returns the name of the first service whose key occurs in the text (ignoring case and whitespace), or null if none matches.
   static recognize(text: string): string | null {
-    const lowerText = text.toLowerCase();
+    const normalizedText = ServiceRecognitionService.normalize(text);
 
     for (const [serviceName, keys] of services) {
-      if (keys.some(key => lowerText.includes(key.toLowerCase()))) {
+      if (keys.some(key => normalizedText.includes(ServiceRecognitionService.normalize(key)))) {
         return serviceName;
       }
     }
 
     return null;
+  }
+
+  // Lowercases the text and drops all whitespace: a PDF may wrap a long recipient name onto the next line.
+  private static normalize(text: string): string {
+    return text.toLowerCase().replace(/\s+/g, '');
   }
 }

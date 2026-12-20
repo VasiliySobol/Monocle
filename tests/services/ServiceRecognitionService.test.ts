@@ -27,6 +27,19 @@ describe('ServiceRecognitionService', () => {
     expect(serviceName).toBe('Вивіз сміття');
   });
 
+  it.each([
+    { text: 'Назва КП ДНІПРОВОДОКАНАЛ\n(ОБСЛУГОВУВАННЯ)', expected: 'Абонентське обслуговування Дніпроводоканал' },
+    { text: 'Назва КП ТЕПЛОЕНЕРГО ДМР\n(ОБСЛУГОВУВАННЯ)', expected: 'Абонентське обслуговування Теплоенерго' },
+    { text: 'КП ЖИЛСЕРВІС-5 ДМР(СМІТТЯ)', expected: 'Вивіз сміття' },
+    { text: 'За   електроенергію', expected: 'Електроенергія' }
+  ])('recognize_KeyWithDifferentWhitespace_ReturnsServiceName ("$text")', ({ text, expected }) => {
+    // Act
+    const serviceName = ServiceRecognitionService.recognize(text);
+
+    // Assert
+    expect(serviceName).toBe(expected);
+  });
+
   it('recognize_SeveralKeys_FirstKeyInListWins', () => {
     // Arrange
     const text = 'КП ДНІПРОВОДОКАНАЛ(ОБСЛУГОВУВАННЯ) За воду та каналізацію';
