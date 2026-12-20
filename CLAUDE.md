@@ -1,72 +1,49 @@
 # Monocle
 
-Light and smart converter for Monobank receipt PDFs.
+## Overview
 
-## Stack
+Monocle is a Windows desktop app that renames Monobank receipt PDFs for Ukrainian utilities. The input is a ZIP archive or a single PDF; the app reads each receipt's text, recognises the service (`ServiceRecognitionService`) and the billing period (`ReceiptPeriodService`), shows a preview of the new names and writes them via `RenameService`, optionally sending the source to the Recycle Bin. Files are processed locally only.
 
-- .NET 9, WPF, C# (WPF drops `System.IO` from implicit usings: add `using System.IO;`)
-- PdfPig for PDF text, xUnit for tests
+## Tech stack
 
-## Build and test
+- .NET 9 (`net9.0-windows`), WPF, C# with nullable and implicit usings enabled
+- PdfPig 0.1.15 for PDF text extraction
+- Tests: xUnit 2.9.2, Microsoft.NET.Test.Sdk, coverlet.collector
 
-- `dotnet build Monocle.sln`, `dotnet test Monocle.sln`, `dotnet run --project Monocle`
-- One test class: `dotnet test Monocle.sln --filter "FullyQualifiedName~NamingPatternServiceTests"`
+## Commands
 
-## How we work
+```
+dotnet build Monocle.sln
+dotnet test Monocle.sln
+dotnet test Monocle.sln --filter "FullyQualifiedName~NamingPatternServiceTests"
+```
 
-- Unsure about a fact, path, version or name? Say so and propose a runtime check instead of guessing
+- The solution is at the repo root; there is no `Directory.Build.props` or `global.json`
 
-## Domain
+## Architecture
 
-A ZIP or a single Monobank receipt PDF for Ukrainian utilities goes in; files like `2026.04 Електроенергія.pdf` come out, optionally in a `2026.04 Квітень` subfolder.
+Single WPF project following MVVM: `Monocle/Models/` (data), `Monocle/ViewModels/` (UI state and commands), `Monocle/Commands/` (`ICommand` wrappers), `Monocle/Services/` (static stateless domain helpers, names end with `Service`), `Monocle/Views/` (XAML; shared styles in `Monocle/Views/Styles.xaml`). UI texts in both languages live in `Monocle/Services/UiTextService.cs`. `Monocle.Tests/` mirrors the app folders.
 
-1. Setting `InputPath` calls `RenameService.GetRenameEntries`: `ReceiptSourceService` reads the PDF text, `ServiceRecognitionService` names the service, `ReceiptPeriodService` finds the period
-2. The ViewModel builds the preview with `NamingPatternService.Apply` and pins the fallback period then
-3. `RenameService.Rename` writes exactly the previewed names; the subfolder name comes from `NamingPatternService.GetSubfolderName`
+## Dependency rules (enforced by compiler)
 
-- Service keys and period regexes: first match wins, so more specific ones go first
-- A receipt without a period takes the one shared by the others, else the previous month (the fallback period)
-- The source goes to the Recycle Bin only on request, if every receipt was renamed and the archive holds no other files
-- Receipt texts, service and month names are Ukrainian
+- `Monocle.Tests` references `Monocle`; `Monocle` references no other project
 
-## Architecture (MVVM)
+## Current phase
 
-- `Models/` — data classes
-- `ViewModels/` — UI state, `INotifyPropertyChanged`, commands; domain logic lives in `Services/`
-- `Commands/` — `ICommand` classes wrapping ViewModel delegates; `CanExecuteChanged` hooks `CommandManager.RequerySuggested`, so WPF re-queries `CanExecute` itself
-- `Services/` — static stateless helpers, class names end with `Service`; static because they hold almost no state, tests call them directly, and the app needs no DI
-- `Views/` — XAML only, bound to ViewModels; code-behind may only pass an unbindable event to the ViewModel, as `DropZone_Drop` does with `DropInputCommand`
+Maintenance and polish: the core rename flow works.
 
-## Styling
+## How to work with me
 
-- Colors, styles and data templates live in `Views/Styles.xaml`, merged into every window via `Window.Resources`
-- Elements set only `Style="{StaticResource ...}"`; visual properties (colors, fonts, sizes, margins, paddings) go into named styles
-- Left on the element: layout placement (`Grid.Row`, `DockPanel.Dock`, ...), `x:Name`, content, bindings and behavior (`Command`, `AllowDrop`, events)
-- Colors are palette brushes (`Ink`, `Muted`, `Accent`, ...) at the top of `Styles.xaml`; no hex values elsewhere
-- A style references only resources declared above it, so the window style goes in `<Window.Style>` after `Window.Resources`
-- No `ElementName` bindings in styles; bind to ViewModel properties
+- If you are unsure about a fact, path, version, or name, state this explicitly and propose a runtime check instead of guessing
+- Direct technical feedback preferred over diplomatic hedging
+- Push back on premature abstractions and over-engineering
+- Use str_replace for targeted edits to large markdown files instead of regenerating them
+- Don't apologize excessively - acknowledge mistakes briefly and fix them
 
-## UI language
+## Compact Instructions
 
-- Ukrainian by default, English at runtime via Налаштування → Мова
-- Menus follow Windows conventions: Файл (open, exit), Налаштування (language), Довідка → Про програму; items opening an input dialog end with "..."
-- All UI texts live in `UiTextService`, same keys in both languages (`UiTextServiceTests` checks); never hardcode UI text in XAML or the ViewModel
-- XAML binds `{Binding Text[Key]}`; in the row template (DataContext is a `RenameEntry`) bind `DataContext.Text[Key]` with `RelativeSource AncestorType=ItemsControl`
-- The ViewModel reads `Text["Key"]`; `SetLanguage` raises `PropertyChanged` for `Text` and every computed text property
-- Service, month and subfolder names are file-name data, not UI: always Ukrainian
-- Code, comments and test names are English
-- Counts agree with nouns: `UiTextService.FormatFileCount` (`2 файли`, `5 файлів` / `2 files`) or after a colon (`Перейменовано файлів: 3 з 5`)
-- Pattern tokens are Latin `YYYY` and `MM`; `NamingPatternService.Sanitize` drops everything else, Cyrillic `РРРР`/`ММ` included
-
-## Tests
-
-- `Monocle.Tests/` mirrors the app folders, one test class per class: `Services/RenameServiceTests.cs`
-- Names: `Member_Scenario_Expected`, scenario optional: `Apply_NoPeriod_UsesFallbackPeriod`
-- `// Arrange`, `// Act`, `// Assert` sections; omit `// Arrange` when empty
-- No binary fixtures: `TestUtilities/TestFiles` generates PDFs and ZIPs; `TestUtilities/TempDirectory` is deleted on `Dispose` (such classes are `sealed`, `IDisposable`)
-- Never run code that opens a dialog, shows a `MessageBox` or shuts the app down, nor let `RenameService` really delete the source (Recycle Bin)
-
-## Comments
-
-- `//` comments, not `///` XML docs
-- Every `Services/` method gets a one-line comment on what it does; elsewhere comment only what code cannot tell, like why an order matters
+When compacting, always preserve:
+- Current task description and acceptance criteria
+- Architecture decisions made in this session
+- File paths that were modified
+- Test results and their status
