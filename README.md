@@ -48,6 +48,10 @@ npm run dev
 - `src/models/`, `src/api/` — shared types
 - `tests/` — Vitest tests mirroring `src/`. Test PDFs and ZIPs are generated in code, not stored as fixtures
 
+## License
+
+Monocle is released under the MIT License, Copyright (c) 2026 Vasyl Sobol. See [LICENSE](LICENSE) for the full text.
+
 ## Credits
 
 Built with Electron using the [pdf.js](https://github.com/mozilla/pdf.js) (Apache License 2.0) and [JSZip](https://github.com/Stuk/jszip) (MIT License) libraries.
