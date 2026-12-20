@@ -6,6 +6,8 @@ Monocle is a Windows desktop app that renames Monobank receipt PDFs for Ukrainia
 
 Files are processed only on your computer and are never sent anywhere.
 
+![Monocle main window with the rename preview](UI_Readme_Screen.jpg)
+
 ## Features
 
 - Takes a ZIP archive of receipts or a single PDF: drop it on the window or pick it via **Browse...**
