@@ -32,7 +32,10 @@
             <Hyperlink Style="{StaticResource Link}"
                        Command="{Binding OpenLinkCommand}"
                        CommandParameter="https://soboldev.com">soboldev.com</Hyperlink>
-            <Run Text=" · GitHub"/>
+            <Run Text=" · "/>
+            <Hyperlink Style="{StaticResource Link}"
+                       Command="{Binding OpenLinkCommand}"
+                       CommandParameter="https://github.com/VasiliySobol/Monocle/tree/wpf-implementation">GitHub</Hyperlink>
         </TextBlock>
         <Button x:Name="CloseButton"
                 Content="{Binding Text[Close]}"
