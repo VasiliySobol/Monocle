@@ -131,8 +131,9 @@ export class ServicesViewModel extends ObservableObject {
     return this._isUnreadable || (this._isLoaded && !this.isDefaultList());
   }
 
-  // Reads the rules to edit. A broken file is reported and left as it is, to be fixed through openFileCommand
-  // or replaced through restoreDefaultsCommand.
+  // Reads the rules to edit and adds a blank row for a new service, as adding a local provider is what the window
+  // is mostly opened for; a blank row is not saved, so it is no change. A broken file is reported and left as it is,
+  // to be fixed through openFileCommand or replaced through restoreDefaultsCommand.
   async load(): Promise<void> {
     // Checked apart from reading: a broken file still exists, and opening it is the way to fix it.
     this._fileExists = await this.api.serviceRulesFileExists();
@@ -143,7 +144,7 @@ export class ServicesViewModel extends ObservableObject {
       // Set before the change is reported, as the binder then asks at once whether saving is possible.
       this._isLoaded = true;
       this._loadedRulesJson = ServicesViewModel.toJson(rows);
-      this.setRules(rows);
+      this.setRules([...rows, this.createRow('', '')]);
     } catch (error) {
       this._isUnreadable = true;
       this.onPropertyChanged('canRestoreDefaults');

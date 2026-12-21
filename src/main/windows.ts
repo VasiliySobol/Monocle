@@ -7,7 +7,7 @@ const iconPath = join(app.getAppPath(), 'resources', 'monocle.ico');
 
 const aboutWidth = 550;
 // Wide enough for a long local name such as "Абонентське обслуговування Дніпроводоканал" next to its keys,
-// tall enough for nine services without scrolling.
+// tall enough for ten rows without scrolling: nine services and the blank row for a new one.
 const servicesWidth = 830;
 const servicesHeight = 672;
 

@@ -45,13 +45,16 @@ describe('ServicesViewModel', () => {
     expect(title).toBe('Services');
   });
 
-  it('load_ShowsRulesWithKeysOnOneLine', async () => {
+  it('load_ShowsRulesWithKeysOnOneLineAndBlankRowForNewService', async () => {
     // Act
     await viewModel.load();
 
     // Assert
     expect(getRow(0)).toEqual({ name: 'Газ', keys: 'Плата за спожитий газ; Нафтогаз України' });
-    expect(getNames()).toEqual(['Газ', 'Квартплата', 'Вода']);
+    expect(getNames()).toEqual(['Газ', 'Квартплата', 'Вода', '']);
+    expect(getRow(3)).toEqual({ name: '', keys: '' });
+    // The blank row is not saved, so it is no change
+    expect(viewModel.hasChanges).toBe(false);
   });
 
   it('newViewModel_CannotSaveOrAddBeforeLoad', () => {
@@ -83,8 +86,8 @@ describe('ServicesViewModel', () => {
     viewModel.addRuleCommand.execute();
 
     // Assert
-    expect(viewModel.rules).toHaveLength(4);
-    expect(getRow(3)).toEqual({ name: '', keys: '' });
+    expect(viewModel.rules).toHaveLength(5);
+    expect(getRow(4)).toEqual({ name: '', keys: '' });
   });
 
   it('removeRuleCommand_Row_RemovesIt', async () => {
@@ -95,7 +98,7 @@ describe('ServicesViewModel', () => {
     viewModel.removeRuleCommand.execute(viewModel.rules[1]);
 
     // Assert
-    expect(getNames()).toEqual(['Газ', 'Вода']);
+    expect(getNames()).toEqual(['Газ', 'Вода', '']);
   });
 
   it('moveRuleUpCommand_Row_SwapsItWithPrevious', async () => {
@@ -106,7 +109,7 @@ describe('ServicesViewModel', () => {
     viewModel.moveRuleUpCommand.execute(viewModel.rules[2]);
 
     // Assert
-    expect(getNames()).toEqual(['Газ', 'Вода', 'Квартплата']);
+    expect(getNames()).toEqual(['Газ', 'Вода', 'Квартплата', '']);
   });
 
   it('moveRuleDownCommand_Row_SwapsItWithNext', async () => {
@@ -117,13 +120,14 @@ describe('ServicesViewModel', () => {
     viewModel.moveRuleDownCommand.execute(viewModel.rules[0]);
 
     // Assert
-    expect(getNames()).toEqual(['Квартплата', 'Газ', 'Вода']);
+    expect(getNames()).toEqual(['Квартплата', 'Газ', 'Вода', '']);
   });
 
   it('moveCommands_EdgeRows_CannotMovePastListEnds', async () => {
     // Arrange
     await viewModel.load();
-    const [first, , last] = viewModel.rules;
+    const first = viewModel.rules[0];
+    const last = viewModel.rules[viewModel.rules.length - 1];
 
     // Act
     viewModel.moveRuleUpCommand.execute(first);
@@ -133,7 +137,7 @@ describe('ServicesViewModel', () => {
     expect(viewModel.moveRuleUpCommand.canExecute(first)).toBe(false);
     expect(viewModel.moveRuleDownCommand.canExecute(last)).toBe(false);
     expect(viewModel.moveRuleUpCommand.canExecute(last)).toBe(true);
-    expect(getNames()).toEqual(['Газ', 'Квартплата', 'Вода']);
+    expect(getNames()).toEqual(['Газ', 'Квартплата', 'Вода', '']);
   });
 
   it('itemCommands_NotARow_AreIgnored', async () => {
@@ -145,14 +149,14 @@ describe('ServicesViewModel', () => {
     viewModel.moveRuleUpCommand.execute(undefined);
 
     // Assert
-    expect(getNames()).toEqual(['Газ', 'Квартплата', 'Вода']);
+    expect(getNames()).toEqual(['Газ', 'Квартплата', 'Вода', '']);
   });
 
   it('saveCommand_EditedRows_SavesSplitKeysAndClosesWindow', async () => {
     // Arrange
     await viewModel.load();
     viewModel.rules[2].keys = ' За воду ;; Водоканал; ';
-    viewModel.addRuleCommand.execute();
+    // The new service goes into the blank row the window opens with
     viewModel.rules[3].name = '  Інтернет ';
     viewModel.rules[3].keys = 'Воля';
 
@@ -467,7 +471,7 @@ describe('ServicesViewModel', () => {
 
     // Assert
     expect(api.isWindowClosed).toBe(false);
-    expect(getNames()).toEqual(['Квартплата', 'Вода']);
+    expect(getNames()).toEqual(['Квартплата', 'Вода', '']);
     expect(viewModel.canClose).toBe(false);
   });
 
