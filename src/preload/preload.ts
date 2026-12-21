@@ -16,10 +16,16 @@ const api: MonocleApi = {
   isSupported: path => invoke(IpcChannel.IsSupported, path),
   getRenameEntries: inputPath => invoke(IpcChannel.GetRenameEntries, inputPath),
   rename: (inputPath, options, entries) => invoke(IpcChannel.Rename, inputPath, options, entries),
+  getServiceRules: () => invoke(IpcChannel.GetServiceRules),
+  saveServiceRules: rules => invoke(IpcChannel.SaveServiceRules, rules),
+  serviceRulesFileExists: () => invoke(IpcChannel.ServiceRulesFileExists),
+  openServiceRulesFile: () => invoke(IpcChannel.OpenServiceRulesFile),
   directoryExists: path => invoke(IpcChannel.DirectoryExists, path),
   chooseInputFile: (title, filters) => invoke(IpcChannel.ChooseInputFile, title, filters),
   chooseOutputFolder: title => invoke(IpcChannel.ChooseOutputFolder, title),
   showMessage: (kind, title, message) => invoke(IpcChannel.ShowMessage, kind, title, message),
+  confirm: (title, message, confirmButton, cancelButton) =>
+    invoke(IpcChannel.Confirm, title, message, confirmButton, cancelButton),
   openLink: url => invoke(IpcChannel.OpenLink, url),
   closeWindow: () => window.close(),
   // Pages have no file paths since Electron 32, only the preload script can still get one.

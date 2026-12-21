@@ -9,6 +9,7 @@ const ukrainian = {
   MenuExit: 'Ви&хід',
   MenuSettings: '&Налаштування',
   MenuLanguage: '&Мова',
+  MenuServices: '&Послуги...',
   MenuHelp: '&Довідка',
   MenuAbout: '&Про програму',
 
@@ -45,8 +46,26 @@ const ukrainian = {
   SourceNotDeleted: 'Не вдалося видалити вхідний файл.',
   RenameFailed: 'Помилка перейменування:\n{0}',
 
+  ServicesTitle: 'Послуги',
+  ServicesHint:
+    'Квитанція отримує назву першої послуги в списку, ключове слово якої трапляється в її тексті\nПри пошуку ключових слів регістр літер і пробіли не мають значення: "ОСББ 33 квартал" знайдеться і в "осбб 33квартал"\nКлючові слова розділяються крапкою з комою',
+  ServiceNameLabel: 'НАЗВА ПОСЛУГИ',
+  ServiceKeysLabel: 'КЛЮЧОВІ СЛОВА',
+  AddService: '+ Додати послугу',
+  RestoreDefaultServices: 'Відновити стандартний список',
+  OpenServicesFile: 'Відкрити файл JSON',
+  CreateServicesFile: 'Створити файл JSON',
+  ServicesIncomplete: 'Кожна послуга повинна мати назву та хоча б одне ключове слово.',
+  ServicesReadFailed: 'Не вдалося прочитати список послуг:\n{0}',
+  ServicesSaveFailed: 'Не вдалося зберегти список послуг:\n{0}',
+  ServicesOpenFailed: 'Не вдалося відкрити файл зі списком послуг:\n{0}',
+  DiscardChangesQuestion: 'Зміни в списку послуг не збережено. Закрити вікно без збереження?',
+  GoBack: 'Повернутися',
+  Save: 'Зберегти',
+  Cancel: 'Скасувати',
+
   AboutTitle: 'Про програму',
-  AboutVersion: 'Версія 1.0.0',
+  AboutVersion: 'Версія {0}',
   AboutDescription:
     'Перейменовує PDF-квитанції monobank за датою та призначенням платежу.\nФайли обробляються лише на цьому комп’ютері й нікуди не надсилаються.',
   AboutDisclaimer: 'Monocle - незалежний проєкт, не пов’язаний з monobank і не схвалений банком.',
@@ -66,6 +85,7 @@ const english: UiTexts = {
   MenuExit: 'E&xit',
   MenuSettings: '&Settings',
   MenuLanguage: '&Language',
+  MenuServices: '&Services...',
   MenuHelp: '&Help',
   MenuAbout: '&About',
 
@@ -102,8 +122,26 @@ const english: UiTexts = {
   SourceNotDeleted: 'The input file could not be deleted.',
   RenameFailed: 'Rename failed:\n{0}',
 
+  ServicesTitle: 'Services',
+  ServicesHint:
+    'A receipt is named after the first service in the list whose keyword occurs in its text\nWhen searching for keywords, letter case and spaces do not matter: "ОСББ 33 квартал" also matches "осбб 33квартал"\nSeparate keywords with semicolons',
+  ServiceNameLabel: 'SERVICE NAME',
+  ServiceKeysLabel: 'KEYWORDS',
+  AddService: '+ Add service',
+  RestoreDefaultServices: 'Restore defaults',
+  OpenServicesFile: 'Open JSON file',
+  CreateServicesFile: 'Create JSON file',
+  ServicesIncomplete: 'Every service needs a name and at least one keyword.',
+  ServicesReadFailed: 'Could not read the service list:\n{0}',
+  ServicesSaveFailed: 'Could not save the service list:\n{0}',
+  ServicesOpenFailed: 'Could not open the service list file:\n{0}',
+  DiscardChangesQuestion: 'The changes to the service list are not saved. Close the window without saving?',
+  GoBack: 'Go back',
+  Save: 'Save',
+  Cancel: 'Cancel',
+
   AboutTitle: 'About',
-  AboutVersion: 'Version 1.0.0',
+  AboutVersion: 'Version {0}',
   AboutDescription:
     'Renames monobank PDF receipts by date and payment purpose.\nFiles are processed only on this computer and are never sent anywhere.',
   AboutDisclaimer: 'Monocle is an independent project, not affiliated with or endorsed by monobank.',

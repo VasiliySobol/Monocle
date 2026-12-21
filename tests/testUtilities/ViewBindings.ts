@@ -7,13 +7,17 @@ export class ViewBindings {
   readonly texts: string[];
   // Properties and commands of the view model.
   readonly members: string[];
-  // Fields of the items a list shows.
+  // Fields of the items a list shows or edits.
   readonly itemFields: string[];
 
   private constructor(html: string) {
     this.texts = ViewBindings.getValues(html, 'data-text');
-    this.members = ['data-bind', 'data-items', 'data-command'].flatMap(attribute => ViewBindings.getValues(html, attribute));
-    this.itemFields = ['data-item-text', 'data-item-title'].flatMap(attribute => ViewBindings.getValues(html, attribute));
+    this.members = ['data-bind', 'data-items', 'data-command', 'data-item-command'].flatMap(attribute =>
+      ViewBindings.getValues(html, attribute)
+    );
+    this.itemFields = ['data-item-text', 'data-item-title', 'data-item-bind'].flatMap(attribute =>
+      ViewBindings.getValues(html, attribute)
+    );
   }
 
   static read(pageFileName: string): ViewBindings {

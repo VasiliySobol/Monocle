@@ -3,6 +3,7 @@ import { BrowseCommand } from '../commands/BrowseCommand';
 import type { Command } from '../commands/Command';
 import { DropCommand } from '../commands/DropCommand';
 import { LanguageCommand } from '../commands/LanguageCommand';
+import { ReloadCommand } from '../commands/ReloadCommand';
 import { RenameCommand } from '../commands/RenameCommand';
 import type { Period } from '../models/Period';
 import type { RenameEntry } from '../models/RenameEntry';
@@ -37,6 +38,7 @@ export class MonocleViewModel extends ObservableObject {
   readonly browseInputCommand: Command;
   readonly browseOutputCommand: Command;
   readonly dropInputCommand: Command;
+  readonly reloadInputCommand: Command;
   readonly renameCommand: Command;
   readonly setLanguageCommand: Command;
 
@@ -50,6 +52,7 @@ export class MonocleViewModel extends ObservableObject {
     this.browseInputCommand = new BrowseCommand(() => this.browseInput());
     this.browseOutputCommand = new BrowseCommand(() => this.browseOutput());
     this.dropInputCommand = new DropCommand(path => this.setInputPath(path));
+    this.reloadInputCommand = new ReloadCommand(() => this.reloadInput());
     this.renameCommand = new RenameCommand(
       () => this.rename(),
       () => this.canRename()
@@ -153,15 +156,29 @@ export class MonocleViewModel extends ObservableObject {
     this._recognizedEntries = [];
     this.updatePreview();
 
-    const [isSupported, entries] = await Promise.all([this.api.isSupported(path), this.api.getRenameEntries(path)]);
+    try {
+      const [isSupported, entries] = await Promise.all([this.api.isSupported(path), this.api.getRenameEntries(path)]);
 
-    if (version !== this.inputVersion) {
-      return;
+      if (version !== this.inputVersion) {
+        return;
+      }
+
+      this._isInputSupported = isSupported;
+      this._recognizedEntries = entries;
+      this.updatePreview();
+    } catch (error) {
+      // An unreadable receipt only stays unrecognized, so what fails here is the service rules file the user edited.
+      if (version === this.inputVersion) {
+        const reason = error instanceof Error ? error.message : String(error);
+        await this.api.showMessage('error', this.text.ServicesTitle, UiTextService.format(this.text.ServicesReadFailed, reason));
+      }
     }
+  }
 
-    this._isInputSupported = isSupported;
-    this._recognizedEntries = entries;
-    this.updatePreview();
+  // Recognizes the receipts of the current input again, as after the service rules have changed.
+  private async reloadInput(): Promise<void> {
+    this.inputLoaded = this.loadInput(this._inputPath);
+    await this.inputLoaded;
   }
 
   // Until the folder is found, renaming is off, so a half-typed path is never created by mistake.

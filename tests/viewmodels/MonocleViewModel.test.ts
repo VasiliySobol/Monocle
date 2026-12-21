@@ -140,6 +140,35 @@ describe('MonocleViewModel', () => {
     expect(viewModel.renameButtonText).toBe('Почати перейменування');
   });
 
+  it('inputPath_BrokenServiceRules_ShowsError', async () => {
+    // Arrange
+    const path = await TestFiles.writePdf(temp.combine('receipt.pdf'), electricityText);
+    api.serviceRulesError = 'services.json: Unexpected token';
+
+    // Act
+    await setInputPath(path);
+
+    // Assert
+    expect(api.messages).toEqual([
+      { kind: 'error', title: 'Послуги', message: 'Не вдалося прочитати список послуг:\nservices.json: Unexpected token' }
+    ]);
+    expect(viewModel.previewItems).toEqual([]);
+    expect(viewModel.renameCommand.canExecute()).toBe(false);
+  });
+
+  it('reloadInputCommand_ServiceRulesChanged_RecognizesAgain', async () => {
+    // Arrange
+    const path = await TestFiles.writePdf(temp.combine('receipt.pdf'), 'Оплата за інтернет');
+    await setInputPath(path);
+    api.serviceRules = [{ name: 'Інтернет', keys: ['за інтернет'] }];
+
+    // Act
+    await viewModel.reloadInputCommand.execute();
+
+    // Assert
+    expect(viewModel.previewItems.map(item => item.newName)).toEqual([expect.stringMatching(/ Інтернет\.pdf$/)]);
+  });
+
   it('inputPath_Set_RaisesPropertyChanged', async () => {
     // Arrange
     const path = await TestFiles.writePdf(temp.combine('receipt.pdf'), electricityText);

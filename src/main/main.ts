@@ -3,7 +3,7 @@ import { IpcChannel } from '../api/MonocleApi';
 import { UiLanguage } from '../models/UiLanguage';
 import { UiTextService } from '../services/UiTextService';
 import { registerIpcHandlers } from './ipc';
-import { createAboutWindow, createMonocleWindow } from './windows';
+import { createAboutWindow, createMonocleWindow, createServicesWindow } from './windows';
 
 // The menu and the About window are built in this language; the main window's view model follows it.
 let language: UiLanguage = UiLanguage.Ukrainian;
@@ -52,7 +52,8 @@ function createMenu(window: BrowserWindow): Menu {
               click: () => setLanguage(window, UiLanguage.English)
             }
           ]
-        }
+        },
+        { label: text.MenuServices, click: () => createServicesWindow(window, language) }
       ]
     },
     {
@@ -66,9 +67,10 @@ app.on('window-all-closed', () => app.quit());
 
 // Not a top-level await: Electron emits ready only after this module is evaluated, so the await would never end.
 void app.whenReady().then(() => {
-  registerIpcHandlers();
-
   const monocleWindow = createMonocleWindow();
+  // The receipts on show were recognized with the old service rules, so the main window reads them again.
+  // The handlers are in place before the page has loaded, as loading only starts the navigation.
+  registerIpcHandlers(() => runCommand(monocleWindow, 'reloadInputCommand'));
   Menu.setApplicationMenu(createMenu(monocleWindow));
 
   // A reloaded page starts in Ukrainian again, so it is told the current language each time it loads.

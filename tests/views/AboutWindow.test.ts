@@ -22,7 +22,7 @@ describe('AboutWindow', () => {
 
   it('page_BindsOnlyExistingViewModelMembers', () => {
     // Arrange
-    const viewModel = new AboutViewModel(new TestApi(), UiLanguage.Ukrainian);
+    const viewModel = new AboutViewModel(new TestApi(), UiLanguage.Ukrainian, '1.1.0');
 
     // Act
     const missing = bindings.members.filter(name => !(name in viewModel));

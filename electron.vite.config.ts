@@ -24,7 +24,8 @@ export default defineConfig({
       rolldownOptions: {
         input: {
           MonocleWindow: resolve('src/views/MonocleWindow.html'),
-          AboutWindow: resolve('src/views/AboutWindow.html')
+          AboutWindow: resolve('src/views/AboutWindow.html'),
+          ServicesWindow: resolve('src/views/ServicesWindow.html')
         }
       }
     }

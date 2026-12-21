@@ -6,6 +6,9 @@ const preloadPath = join(import.meta.dirname, '../preload/preload.cjs');
 const iconPath = join(app.getAppPath(), 'resources', 'monocle.ico');
 
 const aboutWidth = 550;
+// Wide enough for the longest default name and keys, tall enough for the default list without scrolling.
+const servicesWidth = 830;
+const servicesHeight = 656;
 
 // Loads a page of the views: from the Vite dev server while developing, from the built files otherwise.
 function loadView(window: BrowserWindow, page: string, query: Record<string, string> = {}): void {
@@ -66,13 +69,14 @@ export function createMonocleWindow(): BrowserWindow {
   return window;
 }
 
-export function createAboutWindow(owner: BrowserWindow, language: UiLanguage): BrowserWindow {
+// Creates a hidden modal dialog over the owner with the given content size; its creator shows it.
+function createDialogWindow(owner: BrowserWindow, width: number, height: number): BrowserWindow {
   const window = new BrowserWindow({
     parent: owner,
     modal: true,
     show: false,
-    width: aboutWidth,
-    height: 100,
+    width,
+    height,
     useContentSize: true,
     resizable: false,
     minimizable: false,
@@ -84,7 +88,15 @@ export function createAboutWindow(owner: BrowserWindow, language: UiLanguage): B
 
   prepareWindow(window);
   // On Windows every window gets the application menu, but a dialog has none.
+  // The content was sized with the menu bar, so without it the size is set again.
   window.removeMenu();
+  window.setContentSize(width, height);
+
+  return window;
+}
+
+export function createAboutWindow(owner: BrowserWindow, language: UiLanguage): BrowserWindow {
+  const window = createDialogWindow(owner, aboutWidth, 100);
 
   // The window takes the height of its content, which is known only once the page is rendered.
   window.once('ready-to-show', async () => {
@@ -93,7 +105,21 @@ export function createAboutWindow(owner: BrowserWindow, language: UiLanguage): B
     centerOver(window, owner);
     window.show();
   });
-  loadView(window, 'AboutWindow', { language });
+  // The version comes from package.json, so it is written in one place only.
+  loadView(window, 'AboutWindow', { language, version: app.getVersion() });
+
+  return window;
+}
+
+// The list of services scrolls inside the window, so its size does not depend on how many there are.
+export function createServicesWindow(owner: BrowserWindow, language: UiLanguage): BrowserWindow {
+  const window = createDialogWindow(owner, servicesWidth, servicesHeight);
+
+  window.once('ready-to-show', () => {
+    centerOver(window, owner);
+    window.show();
+  });
+  loadView(window, 'ServicesWindow', { language });
 
   return window;
 }

@@ -22,6 +22,14 @@ class TestViewModel extends ObservableObject {
     }
   };
 
+  // Runs for any item but the first, the way moving an item up does.
+  readonly itemCommand: Command = {
+    canExecute: parameter => parameter !== this._items[0],
+    execute: parameter => {
+      this.executedWith.push(parameter);
+    }
+  };
+
   get text(): UiTexts {
     return UiTextService.for(this._language);
   }
@@ -177,6 +185,56 @@ describe('Binder', () => {
     expect(rows.map(row => row.querySelector('b')?.textContent)).toEqual(['Газ.pdf', 'Вода.pdf']);
     expect(rows.map(row => row.querySelector('b')?.title)).toEqual(['Газ.pdf', 'Вода.pdf']);
     expect(rows[0].querySelector('i')?.textContent).toBe('Нова назва');
+  });
+
+  it('bind_ItemTextBox_ShowsFieldAndWritesTypedTextIntoItem', () => {
+    // Arrange
+    bindPage(
+      '<ul data-items="items" data-template="row"></ul>' +
+        '<template id="row"><li><input data-item-bind="title" /></li></template>'
+    );
+    viewModel.setItems([{ title: 'Газ' }]);
+    const input = getElement<HTMLInputElement>('input');
+
+    // Act
+    const shownValue = input.value;
+    type(input, 'Вода', 4);
+
+    // Assert
+    expect(shownValue).toBe('Газ');
+    expect(viewModel.items[0].title).toBe('Вода');
+    // The list is not shown again, so the text box keeps the focus
+    expect(document.activeElement).toBe(input);
+  });
+
+  it('bind_ItemCommand_RunsWithItsItem', () => {
+    // Arrange
+    bindPage(
+      '<ul data-items="items" data-template="row"></ul>' +
+        '<template id="row"><li><button data-item-command="itemCommand"></button></li></template>'
+    );
+    viewModel.setItems([{ title: 'Газ' }, { title: 'Вода' }]);
+
+    // Act
+    document.querySelectorAll('button')[1].click();
+
+    // Assert
+    expect(viewModel.executedWith).toEqual([viewModel.items[1]]);
+  });
+
+  it('bind_ItemCommand_DisablesButtonOfItemItCannotRunFor', () => {
+    // Arrange
+    bindPage(
+      '<ul data-items="items" data-template="row"></ul>' +
+        '<template id="row"><li><button data-item-command="itemCommand"></button></li></template>'
+    );
+
+    // Act
+    viewModel.setItems([{ title: 'Газ' }, { title: 'Вода' }]);
+
+    // Assert
+    const buttons = [...document.querySelectorAll('button')];
+    expect(buttons.map(button => button.disabled)).toEqual([true, false]);
   });
 
   it('bind_ItemsWithoutTemplate_Throws', () => {

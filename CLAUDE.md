@@ -2,7 +2,7 @@
 
 ## Overview
 
-Monocle is a Windows desktop app (Electron) that renames Monobank receipt PDFs for Ukrainian utilities. The input is a ZIP archive or a single PDF; the app reads each receipt's text, recognises the service (`ServiceRecognitionService`) and the billing period (`ReceiptPeriodService`), shows a preview of the new names and writes them via `RenameService`, optionally sending the source to the Recycle Bin. Files are processed locally only.
+Monocle is a Windows desktop app (Electron) that renames Monobank receipt PDFs for Ukrainian utilities. The input is a ZIP archive or a single PDF; the app reads each receipt's text, recognises the service (`ServiceRecognitionService`, by rules the user edits in the Services window or in `%APPDATA%\Monocle\services.json`, read by `ServiceRuleFileService`; without the file `ServiceRecognitionService.DefaultRules` apply) and the billing period (`ReceiptPeriodService`), shows a preview of the new names and writes them via `RenameService`, optionally sending the source to the Recycle Bin. Files are processed locally only.
 
 ## Tech stack
 
@@ -22,6 +22,7 @@ npm run build
 
 - `npm run build` runs the typecheck, then `electron-vite build` into `out/`
 - `npm run dev` (dev server with hot reload), `npm start` (preview of the built app) and `npm run dist` (installer into `dist/`) exist but were not verified here: the first two open app windows
+- The app version lives only in `package.json` (`npm version <x.y.z> --no-git-tag-version`); the About window shows `app.getVersion()`
 - `typecheck` checks two projects: `tsconfig.node.json` (main, preload, services, tests) and `tsconfig.web.json` (pages)
 
 ## Architecture
@@ -34,12 +35,12 @@ MVVM split across Electron processes. `src/main/` (main process) owns files, dia
 
 ## Dependency rules (enforced by compiler)
 
-- `src/views/`, `src/viewmodels/` and `src/commands/` are typechecked without Node types (`tsconfig.web.json`), so they cannot use Node APIs or import Node-dependent services (`ReceiptSourceService`, `RenameService`); they reach those only through `window.monocle`
-- View models may import pure services (`NamingPatternService`, `ReceiptPeriodService`, `UiTextService`)
+- `src/views/`, `src/viewmodels/` and `src/commands/` are typechecked without Node types (`tsconfig.web.json`), so they cannot use Node APIs or import Node-dependent services (`ReceiptSourceService`, `RenameService`, `ServiceRuleFileService`); they reach those only through `window.monocle`
+- View models may import pure services (`NamingPatternService`, `ReceiptPeriodService`, `ServiceRecognitionService`, `UiTextService`)
 
 ## Current phase
 
-Version 1.0.0: the core rename flow works; the work now is polish and maintenance.
+Version 1.1.0: the core rename flow works and the service rules are user-editable; the work now is polish and maintenance.
 
 ## How to work with me
 

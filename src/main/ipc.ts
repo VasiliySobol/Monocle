@@ -1,10 +1,13 @@
-import { statSync } from 'node:fs';
-import { BrowserWindow, dialog, ipcMain, shell, type IpcMainInvokeEvent } from 'electron';
+import { existsSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { app, BrowserWindow, dialog, ipcMain, shell, type IpcMainInvokeEvent } from 'electron';
 import { IpcChannel, type FileFilter, type IpcResult, type MessageKind } from '../api/MonocleApi';
 import type { RenameEntry } from '../models/RenameEntry';
 import type { RenameOptions } from '../models/RenameOptions';
+import type { ServiceRule } from '../models/ServiceRule';
 import { ReceiptSourceService } from '../services/ReceiptSourceService';
 import { RenameService } from '../services/RenameService';
+import { ServiceRuleFileService } from '../services/ServiceRuleFileService';
 
 // IPC arguments arrive untyped, so each handler declares the types it expects.
 type Handler = (event: IpcMainInvokeEvent, ...args: any[]) => unknown;
@@ -40,14 +43,41 @@ function directoryExists(path: string): boolean {
   }
 }
 
-export function registerIpcHandlers(): void {
+// onServiceRulesSaved lets the main window recognize its receipts again with the new rules.
+export function registerIpcHandlers(onServiceRulesSaved: () => void): void {
+  // The file is read anew each time, as the user may edit it by hand while the app runs.
+  const serviceRulesPath = join(app.getPath('userData'), 'services.json');
+  const readServiceRules = () => ServiceRuleFileService.read(serviceRulesPath);
+
   handle(IpcChannel.IsSupported, (_event, path: string) => ReceiptSourceService.isSupported(path));
 
-  handle(IpcChannel.GetRenameEntries, (_event, inputPath: string) => RenameService.getRenameEntries(inputPath));
+  handle(IpcChannel.GetRenameEntries, (_event, inputPath: string) =>
+    RenameService.getRenameEntries(inputPath, readServiceRules)
+  );
 
   handle(IpcChannel.Rename, (_event, inputPath: string, options: RenameOptions, entries: RenameEntry[]) =>
     RenameService.rename(inputPath, options, entries, path => shell.trashItem(path))
   );
+
+  handle(IpcChannel.GetServiceRules, readServiceRules);
+
+  handle(IpcChannel.SaveServiceRules, async (_event, rules: ServiceRule[]) => {
+    await ServiceRuleFileService.write(serviceRulesPath, rules);
+    onServiceRulesSaved();
+  });
+
+  handle(IpcChannel.ServiceRulesFileExists, () => existsSync(serviceRulesPath));
+
+  handle(IpcChannel.OpenServiceRulesFile, async () => {
+    await ServiceRuleFileService.createIfMissing(serviceRulesPath);
+
+    // openPath reports a failure as its result instead of throwing.
+    const error = await shell.openPath(serviceRulesPath);
+
+    if (error !== '') {
+      throw new Error(error);
+    }
+  });
 
   handle(IpcChannel.DirectoryExists, (_event, path: string) => directoryExists(path));
 
@@ -66,6 +96,25 @@ export function registerIpcHandlers(): void {
   handle(IpcChannel.ShowMessage, async (event, kind: MessageKind, title: string, message: string) => {
     await dialog.showMessageBox(getSenderWindow(event), { type: kind, title, message });
   });
+
+  handle(
+    IpcChannel.Confirm,
+    async (event, title: string, message: string, confirmButton: string, cancelButton: string) => {
+      // Enter and Escape both pick the cancel button, so nothing is lost by a key pressed out of habit.
+      // noLink keeps the custom buttons as buttons: Windows would otherwise show them as command links.
+      const { response } = await dialog.showMessageBox(getSenderWindow(event), {
+        type: 'warning',
+        title,
+        message,
+        buttons: [confirmButton, cancelButton],
+        defaultId: 1,
+        cancelId: 1,
+        noLink: true
+      });
+
+      return response === 0;
+    }
+  );
 
   handle(IpcChannel.OpenLink, async (_event, url: string) => {
     // Only web pages go to the browser: openExternal would also start local programs.

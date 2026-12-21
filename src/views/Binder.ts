@@ -17,7 +17,9 @@ interface Binding {
 //   data-command="command"     runs the command on click, with data-command-parameter if given,
 //                              and disables the element while the command cannot execute
 //   data-items="property"      shows each item of the property with the <template> whose id is in data-template;
-//                              inside the template data-item-text and data-item-title show an item field
+//                              inside the template data-item-text and data-item-title show an item field,
+//                              data-item-bind edits one in a text box, and data-item-command runs a command
+//                              with the item as its parameter
 export class Binder {
   // Fills the page from the view model and keeps it updated on every property change.
   static bind(root: Document | HTMLElement, viewModel: BindableViewModel): void {
@@ -160,7 +162,43 @@ export class Binder {
       element.title = Binder.getItemField(item, element.dataset.itemTitle);
     }
 
+    for (const element of Binder.query(fragment, '[data-item-bind]')) {
+      Binder.bindItemTextBox(element, item);
+    }
+
+    for (const element of Binder.query(fragment, '[data-item-command]')) {
+      Binder.bindItemCommand(element, item, viewModel);
+    }
+
     return fragment;
+  }
+
+  // Shows an item field in a text box and writes what is typed back into the item. The list is not shown again,
+  // which would take the focus away at each key; an item whose changes matter reports them from its setter.
+  private static bindItemTextBox(element: HTMLElement, item: unknown): void {
+    const field = element.dataset.itemBind ?? '';
+
+    if (!(element instanceof HTMLInputElement) || typeof item !== 'object' || item === null) {
+      return;
+    }
+
+    element.value = Binder.getItemField(item, field);
+    element.addEventListener('input', () => Reflect.set(item, field, element.value));
+  }
+
+  // Runs the command with the item on click. Whether the button is enabled is decided when the item is shown;
+  // the list is shown again whenever it changes, and with it what can be done to each item.
+  private static bindItemCommand(element: HTMLElement, item: unknown, viewModel: BindableViewModel): void {
+    const commandName = element.dataset.itemCommand ?? '';
+
+    element.addEventListener('click', event => {
+      event.preventDefault();
+      Binder.execute(viewModel, commandName, item);
+    });
+
+    if (element instanceof HTMLButtonElement) {
+      element.disabled = !(Binder.getCommand(viewModel, commandName)?.canExecute(item) ?? false);
+    }
   }
 
   // Shows the UI text the element names; a key missing from the texts shows as is, to stand out.

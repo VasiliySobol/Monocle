@@ -1,7 +1,7 @@
 {
   "name": "monocle",
   "productName": "Monocle",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Light and smart converter for Monobank receipt PDFs",
   "author": "Vasyl Sobol",
   "private": true,

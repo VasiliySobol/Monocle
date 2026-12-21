@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'"
+    />
+    <title data-text="ServicesTitle"></title>
+    <link rel="stylesheet" href="./Styles.css" />
+    <script type="module" src="./ServicesWindow.ts"></script>
+  </head>
+  <body>
+    <main class="page">
+      <p class="services-hint" data-text="ServicesHint"></p>
+
+      <!-- ===== Service list ===== -->
+      <div class="rule-columns">
+        <span class="label" data-text="ServiceNameLabel"></span>
+        <span class="label" data-text="ServiceKeysLabel"></span>
+      </div>
+      <div class="list-area">
+        <ul class="rule-list" data-items="rules" data-template="rule-row"></ul>
+      </div>
+
+      <!-- Service row: its name, its keys and the buttons that move or remove it -->
+      <template id="rule-row">
+        <li class="rule-row">
+          <input class="input rule-name" type="text" spellcheck="false" data-item-bind="name" />
+          <input class="input" type="text" spellcheck="false" data-item-bind="keys" />
+          <div class="rule-buttons">
+            <button class="icon-button" type="button" data-item-command="moveRuleUpCommand">↑</button>
+            <button class="icon-button" type="button" data-item-command="moveRuleDownCommand">↓</button>
+            <button class="icon-button" type="button" data-item-command="removeRuleCommand">✕</button>
+          </div>
+        </li>
+      </template>
+
+      <!-- Restoring is enabled only while the list differs from the default one -->
+      <div class="list-buttons">
+        <button
+          id="add-rule"
+          class="ghost-button list-button"
+          type="button"
+          data-command="addRuleCommand"
+          data-text="AddService"
+        ></button>
+        <button
+          class="ghost-button list-button"
+          type="button"
+          data-command="restoreDefaultsCommand"
+          data-text="RestoreDefaultServices"
+        ></button>
+      </div>
+
+      <!-- ===== Footer ===== -->
+      <div class="dialog-footer">
+        <a class="link" href="#" data-command="openFileCommand" data-bind="openFileText"></a>
+        <button class="ghost-button footer-button" type="button" data-command="closeCommand" data-text="Cancel"></button>
+        <button class="primary-button footer-button" type="button" data-command="saveCommand" data-text="Save"></button>
+      </div>
+    </main>
+  </body>
+</html>

@@ -5,11 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RenameEntry } from '../../src/models/RenameEntry';
 import type { RenameOptions } from '../../src/models/RenameOptions';
 import { RenameService } from '../../src/services/RenameService';
+import { ServiceRecognitionService } from '../../src/services/ServiceRecognitionService';
 import { TempDirectory } from '../testUtilities/TempDirectory';
 import { TestFiles } from '../testUtilities/TestFiles';
 
 const electricityText = 'За електроенергію. Період: 01 квітня 2026 - 30 квітня 2026';
 const waterServiceText = 'КП ДНІПРОВОДОКАНАЛ(ОБСЛУГОВУВАННЯ)';
+
+const readDefaultRules = () => Promise.resolve(ServiceRecognitionService.DefaultRules);
 
 function createEntry(oldName: string, newName: string, period: RenameEntry['period'] = null): RenameEntry {
   return { oldName, newName, period };
@@ -47,7 +50,7 @@ describe('RenameService', () => {
     const path = await TestFiles.writePdf(temp.combine('receipt.pdf'), electricityText);
 
     // Act
-    const entries = await RenameService.getRenameEntries(path);
+    const entries = await RenameService.getRenameEntries(path, readDefaultRules);
 
     // Assert
     expect(entries).toEqual([createEntry(path, 'Електроенергія.pdf', { year: 2026, month: 4 })]);
@@ -58,7 +61,7 @@ describe('RenameService', () => {
     const path = await TestFiles.writePdf(temp.combine('receipt.pdf'), 'Оплата за інтернет');
 
     // Act
-    const entries = await RenameService.getRenameEntries(path);
+    const entries = await RenameService.getRenameEntries(path, readDefaultRules);
 
     // Assert
     expect(entries).toHaveLength(1);
@@ -75,7 +78,7 @@ describe('RenameService', () => {
     );
 
     // Act
-    const entries = await RenameService.getRenameEntries(path);
+    const entries = await RenameService.getRenameEntries(path, readDefaultRules);
 
     // Assert
     expect(entries[1].newName).toBe('Абонентське обслуговування Дніпроводоканал.pdf');
@@ -88,10 +91,34 @@ describe('RenameService', () => {
     const path = temp.combine('missing.pdf');
 
     // Act
-    const entries = await RenameService.getRenameEntries(path);
+    const entries = await RenameService.getRenameEntries(path, readDefaultRules);
 
     // Assert
     expect(entries).toEqual([]);
+  });
+
+  it('getRenameEntries_GivenRules_RecognizesWithThem', async () => {
+    // Arrange
+    const path = await TestFiles.writePdf(temp.combine('receipt.pdf'), 'Оплата за інтернет');
+    const readRules = () => Promise.resolve([{ name: 'Інтернет', keys: ['за інтернет'] }]);
+
+    // Act
+    const entries = await RenameService.getRenameEntries(path, readRules);
+
+    // Assert
+    expect(entries[0].newName).toBe('Інтернет.pdf');
+  });
+
+  it('getRenameEntries_NoReceipts_DoesNotReadRules', async () => {
+    // Arrange
+    const readRules = vi.fn(() => Promise.reject(new Error('broken rules')));
+
+    // Act
+    const entries = await RenameService.getRenameEntries(temp.combine('missing.pdf'), readRules);
+
+    // Assert
+    expect(entries).toEqual([]);
+    expect(readRules).not.toHaveBeenCalled();
   });
 
   it('rename_SinglePdf_CopiesUnderNewNameAndKeepsSource', async () => {

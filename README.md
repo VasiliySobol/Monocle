@@ -12,6 +12,7 @@ Files are processed only on your computer and are never sent anywhere.
 
 - Takes a ZIP archive of receipts or a single PDF: drop it on the window or pick it via **Browse...**
 - Recognises the service from the receipt text: electricity, gas, gas delivery, water and sewage, heating and hot water, rent, waste collection, service fees
+- The services and the receipt texts that identify them can be changed in **Налаштування → Послуги...** or directly in `%APPDATA%\Monocle\services.json`. **Відновити стандартний список** in that window, or deleting the file, brings back the defaults
 - Finds the billing period in the receipt. A receipt without one takes the period shared by the other receipts, otherwise the previous month
 - Shows a preview of the new names before anything is written
 - Customisable date part of the name: `YYYY` and `MM` are replaced with the year and month (default `YYYY.MM`). A year or month can be written explicitly

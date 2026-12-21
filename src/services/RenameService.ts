@@ -6,6 +6,7 @@ import type { ReceiptDocument } from '../models/ReceiptDocument';
 import type { RenameEntry } from '../models/RenameEntry';
 import type { RenameOptions } from '../models/RenameOptions';
 import type { RenameResult } from '../models/RenameResult';
+import type { ServiceRule } from '../models/ServiceRule';
 import { NamingPatternService } from './NamingPatternService';
 import { ReceiptPeriodService } from './ReceiptPeriodService';
 import { ReceiptSourceService } from './ReceiptSourceService';
@@ -20,22 +21,28 @@ const invalidFileNameCharsRegex = /[\u0000-\u001f<>:"/\\|?*]/g;
 // Sends a file to the Recycle Bin; in the app this is Electron's shell.trashItem.
 export type RecycleFile = (path: string) => Promise<void>;
 
+// Reads the service rules; in the app they come from the user's file, which may have been edited since the last read.
+export type ReadServiceRules = () => Promise<readonly ServiceRule[]>;
+
 export class RenameService {
   // Reads the receipts and builds the rename preview: new names and periods.
-  static async getRenameEntries(inputPath: string): Promise<RenameEntry[]> {
-    const entries = (await ReceiptSourceService.read(inputPath)).map(RenameService.createRenameEntry);
+  static async getRenameEntries(inputPath: string, readRules: ReadServiceRules): Promise<RenameEntry[]> {
+    const receipts = await ReceiptSourceService.read(inputPath);
+    // Without receipts the rules are not read, so a path typed key by key does not report a broken rules file each time.
+    const rules = receipts.length === 0 ? [] : await readRules();
+    const entries = receipts.map(receipt => RenameService.createRenameEntry(receipt, rules));
     ReceiptPeriodService.fillMissingPeriods(entries);
 
     return entries;
   }
 
   // Builds a rename entry from the service and period recognized in a single receipt.
-  private static createRenameEntry(receipt: ReceiptDocument): RenameEntry {
+  private static createRenameEntry(receipt: ReceiptDocument, rules: readonly ServiceRule[]): RenameEntry {
     if (receipt.text === null) {
       return { oldName: receipt.name, newName: '', period: null };
     }
 
-    const serviceName = ServiceRecognitionService.recognize(receipt.text);
+    const serviceName = ServiceRecognitionService.recognize(receipt.text, rules);
 
     return {
       oldName: receipt.name,
