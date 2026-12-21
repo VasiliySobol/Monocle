@@ -7,6 +7,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <ApplicationIcon>Images\monocle.ico</ApplicationIcon>
+    <!-- The only place the version is written; the About window reads it from the assembly -->
+    <Version>1.1.0</Version>
   </PropertyGroup>
 
   <ItemGroup>

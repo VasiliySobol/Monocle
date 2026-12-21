@@ -1,0 +1,37 @@
+<Window x:Class="Monocle.Views.ConfirmWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Icon="/Images/monocle.ico"
+        WindowStartupLocation="CenterOwner"
+        FocusManager.FocusedElement="{Binding ElementName=CancelButton}">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Styles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <!-- Set after Window.Resources: a StaticResource cannot reference resources declared later -->
+    <Window.Style>
+        <StaticResource ResourceKey="DialogWindow"/>
+    </Window.Style>
+
+    <StackPanel Style="{StaticResource ConfirmPage}">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="&#xE7BA;" Style="{StaticResource WarningGlyph}"/>
+            <TextBlock x:Name="MessageText" Grid.Column="1" Style="{StaticResource ConfirmMessage}"/>
+        </Grid>
+
+        <!-- The cancel button is the default, so Enter and Escape never lose anything -->
+        <StackPanel Style="{StaticResource DialogButtons}">
+            <Button x:Name="ConfirmButton" Style="{StaticResource FooterButton}" Click="ConfirmButton_Click"/>
+            <Button x:Name="CancelButton" Style="{StaticResource FooterPrimaryButton}" IsDefault="True" IsCancel="True"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

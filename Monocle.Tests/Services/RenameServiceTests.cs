@@ -10,9 +10,12 @@ namespace Monocle.Tests.Services;
 public sealed class RenameServiceTests : IDisposable
 {
     private const string ElectricityText = "За електроенергію. Період: 01 квітня 2026 - 30 квітня 2026";
-    private const string WaterServiceText = "КП ДНІПРОВОДОКАНАЛ(ОБСЛУГОВУВАННЯ)";
+    // Has no period, so it takes the other receipts' one.
+    private const string WaterText = "За воду та каналізацію";
 
     private static readonly DateOnly FallbackPeriod = new(2025, 12, 1);
+
+    private static IReadOnlyList<ServiceRule> ReadDefaultRules() => ServiceRecognitionService.DefaultRules;
 
     private readonly TempDirectory _temp = new();
 
@@ -39,7 +42,7 @@ public sealed class RenameServiceTests : IDisposable
         var path = TestFiles.WritePdf(_temp.Combine("receipt.pdf"), ElectricityText);
 
         // Act
-        var entries = RenameService.GetRenameEntries(path);
+        var entries = RenameService.GetRenameEntries(path, ReadDefaultRules);
 
         // Assert
         var entry = Assert.Single(entries);
@@ -55,7 +58,7 @@ public sealed class RenameServiceTests : IDisposable
         var path = TestFiles.WritePdf(_temp.Combine("receipt.pdf"), "Оплата за інтернет");
 
         // Act
-        var entries = RenameService.GetRenameEntries(path);
+        var entries = RenameService.GetRenameEntries(path, ReadDefaultRules);
 
         // Assert
         var entry = Assert.Single(entries);
@@ -68,14 +71,14 @@ public sealed class RenameServiceTests : IDisposable
         // Arrange
         var path = TestFiles.WriteZip(_temp.Combine("receipts.zip"),
             ("electricity.pdf", TestFiles.CreatePdf(ElectricityText)),
-            ("water.pdf", TestFiles.CreatePdf(WaterServiceText)),
+            ("water.pdf", TestFiles.CreatePdf(WaterText)),
             ("broken.pdf", Encoding.UTF8.GetBytes("not a pdf")));
 
         // Act
-        var entries = RenameService.GetRenameEntries(path);
+        var entries = RenameService.GetRenameEntries(path, ReadDefaultRules);
 
         // Assert
-        Assert.Equal("Абонентське обслуговування Дніпроводоканал.pdf", entries[1].NewName);
+        Assert.Equal("Вода та каналізація.pdf", entries[1].NewName);
         Assert.Equal(new DateOnly(2026, 4, 1), entries[1].Period);
         Assert.Equal(string.Empty, entries[2].NewName);
     }
@@ -87,10 +90,42 @@ public sealed class RenameServiceTests : IDisposable
         var path = _temp.Combine("missing.pdf");
 
         // Act
-        var entries = RenameService.GetRenameEntries(path);
+        var entries = RenameService.GetRenameEntries(path, ReadDefaultRules);
 
         // Assert
         Assert.Empty(entries);
+    }
+
+    [Fact]
+    public void GetRenameEntries_GivenRules_RecognizesWithThem()
+    {
+        // Arrange
+        var path = TestFiles.WritePdf(_temp.Combine("receipt.pdf"), "Оплата за інтернет");
+        ServiceRule[] rules = [new() { Name = "Інтернет", Keys = ["за інтернет"] }];
+
+        // Act
+        var entries = RenameService.GetRenameEntries(path, () => rules);
+
+        // Assert
+        Assert.Equal("Інтернет.pdf", Assert.Single(entries).NewName);
+    }
+
+    [Fact]
+    public void GetRenameEntries_NoReceipts_DoesNotReadRules()
+    {
+        // Arrange
+        var rulesRead = false;
+
+        // Act
+        var entries = RenameService.GetRenameEntries(_temp.Combine("missing.pdf"), () =>
+        {
+            rulesRead = true;
+            throw new InvalidDataException("broken rules");
+        });
+
+        // Assert
+        Assert.Empty(entries);
+        Assert.False(rulesRead);
     }
 
     [Fact]

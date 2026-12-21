@@ -20,7 +20,7 @@
 
     <StackPanel Style="{StaticResource AboutPage}">
         <TextBlock Text="Monocle" Style="{StaticResource Title}"/>
-        <TextBlock Text="{Binding Text[AboutVersion]}" Style="{StaticResource AboutVersion}"/>
+        <TextBlock Text="{Binding AboutVersionText}" Style="{StaticResource AboutVersion}"/>
 
         <TextBlock Text="{Binding Text[AboutDescription]}" Style="{StaticResource AboutText}"/>
         <TextBlock Text="{Binding Text[AboutDisclaimer]}" Style="{StaticResource AboutText}"/>

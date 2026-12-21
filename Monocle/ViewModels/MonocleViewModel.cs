@@ -14,7 +14,14 @@ namespace Monocle.ViewModels;
 
 public class MonocleViewModel : INotifyPropertyChanged
 {
+    // From <Version> in Monocle.csproj, the only place the version is written.
+    private static readonly string AppVersion = typeof(MonocleViewModel).Assembly.GetName().Version!.ToString(3);
+
     #region Fields
+    private readonly IDialogHost _dialogs;
+    private readonly string _serviceRulesPath;
+    // Set when the input could not be recognized, as with a broken rules file; renaming is then off.
+    private bool _inputFailed;
     private bool _deleteSource;
     private bool _createSubfolder;
 
@@ -39,6 +46,8 @@ public class MonocleViewModel : INotifyPropertyChanged
 
     public bool IsEnglish => _language == UiLanguage.English;
 
+    public string AboutVersionText => string.Format(Text["AboutVersion"], AppVersion);
+
     public string InputPath
     {
         get => _inputPath;
@@ -46,8 +55,7 @@ public class MonocleViewModel : INotifyPropertyChanged
         {
             _inputPath = value;
             OnPropertyChanged();
-            _recognizedEntries = RenameService.GetRenameEntries(value);
-            UpdatePreview();
+            RecognizeInput();
         }
     }
 
@@ -70,7 +78,7 @@ public class MonocleViewModel : INotifyPropertyChanged
     {
         get
         {
-            if (!ReceiptSourceService.IsSupported(_inputPath))
+            if (_inputFailed || !ReceiptSourceService.IsSupported(_inputPath))
             {
                 return Text["StartRenaming"];
             }
@@ -131,12 +139,21 @@ public class MonocleViewModel : INotifyPropertyChanged
     public ICommand ExitCommand { get; }
     public ICommand OpenLinkCommand { get; }
     public ICommand RenameCommand { get; }
+    public ICommand ServicesCommand { get; }
     public ICommand SetLanguageCommand { get; }
     #endregion
 
     #region Constructors
-    public MonocleViewModel()
+    public MonocleViewModel() : this(ServiceRuleFileService.UserFilePath, new DialogHost())
     {
+    }
+
+    // Tests pass a rules file of their own and record the dialogs.
+    public MonocleViewModel(string serviceRulesPath, IDialogHost dialogs)
+    {
+        _serviceRulesPath = serviceRulesPath;
+        _dialogs = dialogs;
+
         AboutCommand = new AboutCommand(ShowAbout);
         BrowseInputCommand = new BrowseCommand(BrowseInput);
         BrowseOutputCommand = new BrowseCommand(BrowseOutput);
@@ -144,11 +161,31 @@ public class MonocleViewModel : INotifyPropertyChanged
         ExitCommand = new ExitCommand(Exit);
         OpenLinkCommand = new OpenLinkCommand(OpenLink);
         RenameCommand = new RenameCommand(Rename, CanRename);
+        ServicesCommand = new ServicesCommand(ShowServices);
         SetLanguageCommand = new LanguageCommand(SetLanguage);
     }
     #endregion
 
     #region Methods
+    // Recognizes the receipts of the current input; runs again after the service rules change.
+    public void RecognizeInput()
+    {
+        try
+        {
+            _recognizedEntries = RenameService.GetRenameEntries(_inputPath, () => ServiceRuleFileService.Read(_serviceRulesPath));
+            _inputFailed = false;
+        }
+        catch (Exception ex)
+        {
+            // An unreadable receipt only stays unrecognized, so a failure here is the user's rules file.
+            _recognizedEntries = [];
+            _inputFailed = true;
+            _dialogs.ShowMessage(Text["ServicesTitle"], string.Format(Text["ServicesReadFailed"], ex.Message), MessageBoxImage.Error);
+        }
+
+        UpdatePreview();
+    }
+
     private void BrowseInput()
     {
         var dialog = new OpenFileDialog
@@ -209,6 +246,7 @@ public class MonocleViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(Text));
         OnPropertyChanged(nameof(IsUkrainian));
         OnPropertyChanged(nameof(IsEnglish));
+        OnPropertyChanged(nameof(AboutVersionText));
         OnPropertyChanged(nameof(PreviewCountText));
         OnPropertyChanged(nameof(RenameButtonText));
     }
@@ -255,22 +293,33 @@ public class MonocleViewModel : INotifyPropertyChanged
             }
 
             var icon = result.RenamedCount == result.TotalCount ? MessageBoxImage.Information : MessageBoxImage.Warning;
-            MessageBox.Show(message, Text["ResultCaption"], MessageBoxButton.OK, icon);
+            _dialogs.ShowMessage(Text["ResultCaption"], message, icon);
         }
         catch (Exception ex)
         {
-            MessageBox.Show(string.Format(Text["RenameFailed"], ex.Message), Text["ResultCaption"], MessageBoxButton.OK, MessageBoxImage.Error);
+            _dialogs.ShowMessage(Text["ResultCaption"], string.Format(Text["RenameFailed"], ex.Message), MessageBoxImage.Error);
         }
     }
 
     private bool CanRename()
     {
-        return ReceiptSourceService.IsSupported(_inputPath) && Directory.Exists(_outputPath);
+        return !_inputFailed && ReceiptSourceService.IsSupported(_inputPath) && Directory.Exists(_outputPath);
     }
 
     private void ShowAbout()
     {
         new AboutWindow { Owner = Application.Current.MainWindow, DataContext = this }.ShowDialog();
+    }
+
+    // Saved rules change the recognition, so the receipts on show are read again.
+    private void ShowServices()
+    {
+        var window = new ServicesWindow(_serviceRulesPath, _language) { Owner = Application.Current.MainWindow };
+
+        if (window.ShowDialog() == true)
+        {
+            RecognizeInput();
+        }
     }
 
     // UseShellExecute hands the URL to the default browser; without it Process.Start looks for an executable.

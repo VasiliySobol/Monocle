@@ -16,6 +16,7 @@
     <SolidColorBrush x:Key="Field"          Color="#FBFBFC"/>
     <SolidColorBrush x:Key="OldName"        Color="#9AA1AD"/>
     <SolidColorBrush x:Key="NewName"        Color="#1F2430"/>
+    <SolidColorBrush x:Key="Warning"        Color="#E8A317"/>
 
     <!-- ============ Window and layout ============ -->
     <Style x:Key="MainWindow" TargetType="Window">
@@ -136,11 +137,16 @@
                     <Border x:Name="bd" Background="{TemplateBinding Background}"
                             BorderBrush="{StaticResource Line}" BorderThickness="1"
                             CornerRadius="8">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <ContentPresenter Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="bd" Property="Background" Value="{StaticResource Hover}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{StaticResource Disabled}"/>
+                            <Setter Property="Cursor" Value="Arrow"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -161,7 +167,8 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="10">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <ContentPresenter Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -395,6 +402,163 @@
     <Style x:Key="DialogButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
         <Setter Property="Margin" Value="0"/>
         <Setter Property="HorizontalAlignment" Value="Right"/>
+    </Style>
+
+    <!-- ============ Dialogs: Services and confirmation ============ -->
+    <Style x:Key="DialogWindow" TargetType="Window">
+        <Setter Property="SizeToContent" Value="WidthAndHeight"/>
+        <Setter Property="ResizeMode" Value="NoResize"/>
+        <Setter Property="ShowInTaskbar" Value="False"/>
+        <Setter Property="Background" Value="{StaticResource Backdrop}"/>
+        <Setter Property="FontFamily" Value="Segoe UI"/>
+    </Style>
+
+    <!-- Link on the left, buttons on the right -->
+    <Style x:Key="DialogFooter" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+        <Setter Property="BorderThickness" Value="0,1,0,0"/>
+        <Setter Property="Margin" Value="0,16,0,0"/>
+        <Setter Property="Padding" Value="0,16,0,0"/>
+    </Style>
+
+    <Style x:Key="FooterLink" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <Style x:Key="FooterButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+        <Setter Property="Width" Value="Auto"/>
+        <Setter Property="MinWidth" Value="100"/>
+    </Style>
+
+    <Style x:Key="FooterPrimaryButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+        <Setter Property="Height" Value="38"/>
+        <Setter Property="MinWidth" Value="100"/>
+        <Setter Property="Padding" Value="16,0"/>
+        <Setter Property="Margin" Value="8,0,0,0"/>
+        <Setter Property="FontSize" Value="13"/>
+    </Style>
+
+    <!-- ============ Services window ============ -->
+    <!-- Fits a long local name like "Абонентське обслуговування Дніпроводоканал" with its keys,
+         and ten rows without scrolling: nine services and the blank one -->
+    <Style x:Key="ServicesPage" TargetType="Grid">
+        <Setter Property="Width" Value="786"/>
+        <Setter Property="Height" Value="628"/>
+        <Setter Property="Margin" Value="22"/>
+    </Style>
+
+    <!-- Explanation above the list, one sentence per line -->
+    <Style x:Key="ServicesHint" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+        <Setter Property="Margin" Value="2,0,0,16"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+
+    <!-- The Input template applies its padding twice, as a margin and through the TextBox itself,
+         so half of it gives the 12 px text inset the long service names need -->
+    <Style x:Key="RuleInput" TargetType="TextBox" BasedOn="{StaticResource Input}">
+        <Setter Property="Height" Value="34"/>
+        <Setter Property="Padding" Value="5,0"/>
+    </Style>
+
+    <Style x:Key="IconButton" TargetType="Button">
+        <Setter Property="Width" Value="34"/>
+        <Setter Property="Height" Value="34"/>
+        <Setter Property="Margin" Value="4,0,0,0"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+        <Setter Property="Background" Value="{StaticResource Surface}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="bd" Background="{TemplateBinding Background}"
+                            BorderBrush="{StaticResource Line}" BorderThickness="1"
+                            CornerRadius="8">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="bd" Property="Background" Value="{StaticResource Hover}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Foreground" Value="{StaticResource Disabled}"/>
+                            <Setter Property="Cursor" Value="Arrow"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Service row: name, keys and the buttons to move or remove it -->
+    <DataTemplate x:Key="RuleRowTemplate">
+        <Grid Margin="0,0,0,6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="318"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- The window puts the caret here in a new row -->
+            <TextBox x:Name="RuleName" Grid.Column="0" Margin="0,0,8,0" Style="{StaticResource RuleInput}"
+                     Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"/>
+            <TextBox Grid.Column="1" Margin="0,0,4,0" Style="{StaticResource RuleInput}"
+                     Text="{Binding Keys, UpdateSourceTrigger=PropertyChanged}"/>
+
+            <!-- The row's DataContext is a ServiceRuleRow, so the commands come from the list's view model.
+                 CommandParameter goes first: the button asks CanExecute as soon as it gets its command -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal">
+                <Button Content="&#x2191;" Style="{StaticResource IconButton}"
+                        CommandParameter="{Binding}"
+                        Command="{Binding DataContext.MoveRuleUpCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"/>
+                <Button Content="&#x2193;" Style="{StaticResource IconButton}"
+                        CommandParameter="{Binding}"
+                        Command="{Binding DataContext.MoveRuleDownCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"/>
+                <Button Content="&#x2715;" Style="{StaticResource IconButton}"
+                        CommandParameter="{Binding}"
+                        Command="{Binding DataContext.RemoveRuleCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"/>
+            </StackPanel>
+        </Grid>
+    </DataTemplate>
+
+    <!-- Buttons under the list: add a service, restore the defaults -->
+    <Style x:Key="ListButtons" TargetType="StackPanel">
+        <Setter Property="Orientation" Value="Horizontal"/>
+        <Setter Property="Margin" Value="0,10,0,0"/>
+    </Style>
+
+    <Style x:Key="ListButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+        <Setter Property="Width" Value="Auto"/>
+        <Setter Property="Margin" Value="0,0,8,0"/>
+    </Style>
+
+    <!-- ============ Confirmation dialog ============ -->
+    <Style x:Key="ConfirmPage" TargetType="StackPanel">
+        <Setter Property="Margin" Value="22"/>
+        <Setter Property="MaxWidth" Value="460"/>
+    </Style>
+
+    <Style x:Key="WarningGlyph" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+        <Setter Property="FontSize" Value="28"/>
+        <Setter Property="Foreground" Value="{StaticResource Warning}"/>
+        <Setter Property="Margin" Value="0,0,14,0"/>
+    </Style>
+
+    <Style x:Key="ConfirmMessage" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <Style x:Key="DialogButtons" TargetType="StackPanel">
+        <Setter Property="Orientation" Value="Horizontal"/>
+        <Setter Property="HorizontalAlignment" Value="Right"/>
+        <Setter Property="Margin" Value="0,20,0,0"/>
     </Style>
 
 </ResourceDictionary>

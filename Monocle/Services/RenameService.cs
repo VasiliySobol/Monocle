@@ -12,24 +12,27 @@ public static class RenameService
 
     private static readonly char[] InvalidFileNameChars = Path.GetInvalidFileNameChars();
 
-    // Reads the receipts and builds the rename preview: new names and periods.
-    public static List<RenameEntry> GetRenameEntries(string inputPath)
+    // Reads the receipts and builds the rename preview: new names and periods. In the app the rules come from
+    // the user's file; they are read only for receipts, so typing a path does not report a broken file at every key.
+    public static List<RenameEntry> GetRenameEntries(string inputPath, Func<IReadOnlyList<ServiceRule>> readRules)
     {
-        var entries = ReceiptSourceService.Read(inputPath).Select(CreateRenameEntry).ToList();
+        var receipts = ReceiptSourceService.Read(inputPath);
+        var rules = receipts.Count == 0 ? [] : readRules();
+        var entries = receipts.Select(receipt => CreateRenameEntry(receipt, rules)).ToList();
         ReceiptPeriodService.FillMissingPeriods(entries);
 
         return entries;
     }
 
     // Builds a rename entry from the service and period recognized in a single receipt.
-    private static RenameEntry CreateRenameEntry(ReceiptDocument receipt)
+    private static RenameEntry CreateRenameEntry(ReceiptDocument receipt, IReadOnlyList<ServiceRule> rules)
     {
         if (receipt.Text == null)
         {
             return new RenameEntry { OldName = receipt.Name };
         }
 
-        var serviceName = ServiceRecognitionService.Recognize(receipt.Text);
+        var serviceName = ServiceRecognitionService.Recognize(receipt.Text, rules);
 
         return new RenameEntry
         {

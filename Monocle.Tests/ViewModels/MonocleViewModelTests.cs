@@ -6,15 +6,26 @@ using Monocle.ViewModels;
 
 namespace Monocle.Tests.ViewModels;
 
-// Commands that open dialogs, show a MessageBox or shut the application down are not executed here.
+// Message boxes are recorded by TestDialogHost; commands that open windows or shut the application down
+// are not executed here. The rules file is a temporary one, never the user's.
 public sealed class MonocleViewModelTests : IDisposable
 {
     private const string ElectricityText = "За електроенергію. Період: 01 квітня 2026 - 30 квітня 2026";
 
     private readonly TempDirectory _temp = new();
-    private readonly MonocleViewModel _viewModel = new();
+    private readonly TestDialogHost _dialogs = new();
+    private readonly MonocleViewModel _viewModel;
+
+    public MonocleViewModelTests()
+    {
+        _viewModel = CreateViewModel();
+    }
 
     public void Dispose() => _temp.Dispose();
+
+    private string RulesPath => _temp.Combine("services.json");
+
+    private MonocleViewModel CreateViewModel() => new(RulesPath, _dialogs);
 
     private List<string?> RecordPropertyChanges()
     {
@@ -28,7 +39,7 @@ public sealed class MonocleViewModelTests : IDisposable
     public void NewViewModel_HasDefaults()
     {
         // Act
-        var viewModel = new MonocleViewModel();
+        var viewModel = CreateViewModel();
 
         // Assert
         Assert.Equal("YYYY.MM", viewModel.NamingPattern);
@@ -306,5 +317,52 @@ public sealed class MonocleViewModelTests : IDisposable
 
         // Assert
         Assert.True(_viewModel.IsUkrainian);
+    }
+
+    [Fact]
+    public void InputPath_BrokenServiceRules_ShowsErrorAndDisablesRename()
+    {
+        // Arrange
+        File.WriteAllText(RulesPath, "not json");
+        _viewModel.OutputPath = _temp.Path;
+        var path = TestFiles.WritePdf(_temp.Combine("receipt.pdf"), ElectricityText);
+
+        // Act
+        _viewModel.InputPath = path;
+
+        // Assert
+        var (title, message, icon) = Assert.Single(_dialogs.Messages);
+        Assert.Equal("Послуги", title);
+        Assert.StartsWith($"Не вдалося прочитати список послуг:\n{RulesPath}: ", message);
+        Assert.Equal(System.Windows.MessageBoxImage.Error, icon);
+        Assert.Empty(_viewModel.PreviewItems);
+        Assert.Equal("Почати перейменування", _viewModel.RenameButtonText);
+        Assert.False(_viewModel.RenameCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void RecognizeInput_ServiceRulesChanged_RecognizesAgain()
+    {
+        // Arrange
+        _viewModel.InputPath = TestFiles.WritePdf(_temp.Combine("receipt.pdf"), "Оплата за інтернет");
+        ServiceRuleFileService.Write(RulesPath, [new ServiceRule { Name = "Інтернет", Keys = ["за інтернет"] }]);
+
+        // Act
+        _viewModel.RecognizeInput();
+
+        // Assert
+        Assert.EndsWith(" Інтернет.pdf", Assert.Single(_viewModel.PreviewItems).NewName);
+    }
+
+    [Theory]
+    [InlineData(UiLanguage.Ukrainian, "Версія ")]
+    [InlineData(UiLanguage.English, "Version ")]
+    public void AboutVersionText_ShowsAppVersion(UiLanguage language, string prefix)
+    {
+        // Act
+        _viewModel.SetLanguageCommand.Execute(language);
+
+        // Assert
+        Assert.Matches($@"^{prefix}\d+\.\d+\.\d+$", _viewModel.AboutVersionText);
     }
 }

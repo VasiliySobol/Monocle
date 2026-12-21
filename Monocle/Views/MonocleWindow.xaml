@@ -60,6 +60,7 @@
                           Command="{Binding SetLanguageCommand}"
                           CommandParameter="{x:Static models:UiLanguage.English}"/>
             </MenuItem>
+            <MenuItem x:Name="ServicesMenuItem" Header="{Binding Text[MenuServices]}" Command="{Binding ServicesCommand}"/>
         </MenuItem>
         <MenuItem Header="{Binding Text[MenuHelp]}">
             <MenuItem x:Name="AboutMenuItem" Header="{Binding Text[MenuAbout]}" Command="{Binding AboutCommand}"/>
