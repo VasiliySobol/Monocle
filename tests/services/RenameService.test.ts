@@ -10,7 +10,7 @@ import { TempDirectory } from '../testUtilities/TempDirectory';
 import { TestFiles } from '../testUtilities/TestFiles';
 
 const electricityText = 'За електроенергію. Період: 01 квітня 2026 - 30 квітня 2026';
-// No period in it, so it takes the one of the other receipts.
+// Has no period, so it takes the other receipts' one.
 const waterText = 'За воду та каналізацію';
 
 const readDefaultRules = () => Promise.resolve(ServiceRecognitionService.DefaultRules);

@@ -18,18 +18,18 @@ export interface MonocleApi {
   isSupported(path: string): Promise<boolean>;
   getRenameEntries(inputPath: string): Promise<RenameEntry[]>;
   rename(inputPath: string, options: RenameOptions, entries: RenameEntry[]): Promise<RenameResult>;
-  // The rules from the user's file, or the default ones while there is no file.
+  // The user's rules, or the default ones while there is no file.
   getServiceRules(): Promise<ServiceRule[]>;
   saveServiceRules(rules: ServiceRule[]): Promise<void>;
   serviceRulesFileExists(): Promise<boolean>;
-  // Opens the rules file in the program Windows associates with JSON, writing the default rules first if there is none.
+  // Opens the rules file in the default JSON program, creating it with the default rules if missing.
   openServiceRulesFile(): Promise<void>;
   directoryExists(path: string): Promise<boolean>;
   // Resolves to the chosen path, or null when the dialog is cancelled.
   chooseInputFile(title: string, filters: FileFilter[]): Promise<string | null>;
   chooseOutputFolder(title: string): Promise<string | null>;
   showMessage(kind: MessageKind, title: string, message: string): Promise<void>;
-  // Asks a question with two buttons; resolves to true when the confirm button is chosen, false on the cancel one.
+  // Asks a two-button question; resolves to true for the confirm button.
   confirm(title: string, message: string, confirmButton: string, cancelButton: string): Promise<boolean>;
   openLink(url: string): Promise<void>;
   closeWindow(): void;

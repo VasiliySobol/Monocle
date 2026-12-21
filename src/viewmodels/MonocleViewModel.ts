@@ -167,7 +167,7 @@ export class MonocleViewModel extends ObservableObject {
       this._recognizedEntries = entries;
       this.updatePreview();
     } catch (error) {
-      // An unreadable receipt only stays unrecognized, so what fails here is the service rules file the user edited.
+      // An unreadable receipt only stays unrecognized, so a failure here is the user's rules file.
       if (version === this.inputVersion) {
         const reason = error instanceof Error ? error.message : String(error);
         await this.api.showMessage('error', this.text.ServicesTitle, UiTextService.format(this.text.ServicesReadFailed, reason));
@@ -175,7 +175,7 @@ export class MonocleViewModel extends ObservableObject {
     }
   }
 
-  // Recognizes the receipts of the current input again, as after the service rules have changed.
+  // Recognizes the current input again, e.g. after the service rules changed.
   private async reloadInput(): Promise<void> {
     this.inputLoaded = this.loadInput(this._inputPath);
     await this.inputLoaded;

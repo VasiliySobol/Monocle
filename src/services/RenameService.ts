@@ -21,14 +21,14 @@ const invalidFileNameCharsRegex = /[\u0000-\u001f<>:"/\\|?*]/g;
 // Sends a file to the Recycle Bin; in the app this is Electron's shell.trashItem.
 export type RecycleFile = (path: string) => Promise<void>;
 
-// Reads the service rules; in the app they come from the user's file, which may have been edited since the last read.
+// Reads the service rules; in the app, from the user's file, which may change between reads.
 export type ReadServiceRules = () => Promise<readonly ServiceRule[]>;
 
 export class RenameService {
   // Reads the receipts and builds the rename preview: new names and periods.
   static async getRenameEntries(inputPath: string, readRules: ReadServiceRules): Promise<RenameEntry[]> {
     const receipts = await ReceiptSourceService.read(inputPath);
-    // Without receipts the rules are not read, so a path typed key by key does not report a broken rules file each time.
+    // Rules are read only for receipts, so typing a path does not report a broken file at every key.
     const rules = receipts.length === 0 ? [] : await readRules();
     const entries = receipts.map(receipt => RenameService.createRenameEntry(receipt, rules));
     ReceiptPeriodService.fillMissingPeriods(entries);

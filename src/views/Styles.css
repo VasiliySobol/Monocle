@@ -388,7 +388,7 @@ input {
   white-space: pre-line;
 }
 
-/* The header and every row share the columns: name, keys and the row buttons */
+/* Header and rows share the columns: name, keys, row buttons */
 .rule-columns,
 .rule-row {
   display: grid;
@@ -445,7 +445,7 @@ input {
   cursor: default;
 }
 
-/* Buttons under the list: adding a service and restoring the default list */
+/* Buttons under the list: add a service, restore the defaults */
 .list-buttons {
   display: flex;
   flex: none;
@@ -467,14 +467,13 @@ input {
   border-top: 1px solid var(--line);
 }
 
-/* The link stays on the left, the buttons go to the right */
+/* Link on the left, buttons on the right */
 .dialog-footer .link {
   margin-right: auto;
   font-size: 13px;
 }
 
 .footer-button {
-  display: block;
   width: auto;
   min-width: 100px;
   height: 38px;

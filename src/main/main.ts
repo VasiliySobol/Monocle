@@ -68,8 +68,8 @@ app.on('window-all-closed', () => app.quit());
 // Not a top-level await: Electron emits ready only after this module is evaluated, so the await would never end.
 void app.whenReady().then(() => {
   const monocleWindow = createMonocleWindow();
-  // The receipts on show were recognized with the old service rules, so the main window reads them again.
-  // The handlers are in place before the page has loaded, as loading only starts the navigation.
+  // Saved rules change the recognition, so the main window reads its receipts again.
+  // Registered before the page loads, as loading only starts the navigation.
   registerIpcHandlers(() => runCommand(monocleWindow, 'reloadInputCommand'));
   Menu.setApplicationMenu(createMenu(monocleWindow));
 

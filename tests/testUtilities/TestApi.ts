@@ -14,14 +14,14 @@ import { ServiceRecognitionService } from '../../src/services/ServiceRecognition
 export class TestApi implements MonocleApi {
   readonly messages: Array<{ kind: MessageKind; title: string; message: string }> = [];
   readonly confirmations: Array<{ title: string; message: string; buttons: string[] }> = [];
-  // What the user answers to every confirmation: true for its confirm button.
+  // The answer to every confirmation: true for the confirm button.
   confirmAnswer = true;
   readonly openedLinks: string[] = [];
   readonly recycledPaths: string[] = [];
   chosenInputFile: string | null = null;
   chosenOutputFolder: string | null = null;
   isWindowClosed = false;
-  // The rules the user's file would hold; while serviceRulesError is set, reading and saving them fail with it.
+  // What the user's file would hold; while serviceRulesError is set, reading and saving fail with it.
   serviceRules: ServiceRule[] = [...ServiceRecognitionService.DefaultRules];
   serviceRulesError: string | null = null;
   // Saving the rules or opening their file creates it.

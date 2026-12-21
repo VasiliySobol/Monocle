@@ -1,8 +1,8 @@
 import type { ServiceRule } from '../models/ServiceRule';
 
 export class ServiceRecognitionService {
-  // The rules in effect until the user saves their own (see ServiceRuleFileService). They hold only keys
-  // found across Ukraine; the names of local providers, such as a city's water utility, go in the user's file.
+  // In effect until the user saves their own (see ServiceRuleFileService). Only keys common across Ukraine:
+  // local providers, such as a city's water utility, go in the user's file.
   // A receipt may contain several keys, so the order matters: the first matching rule wins.
   static readonly DefaultRules: readonly ServiceRule[] = [
     { name: 'Вивіз сміття', keys: ['За вивіз сміття'] },
@@ -27,7 +27,7 @@ export class ServiceRecognitionService {
     return null;
   }
 
-  // A blank key, which a hand-edited rules file may hold, would occur in every text, so it occurs in none.
+  // A blank key, possible in a hand-edited file, would match every text, so it matches none.
   private static occursIn(key: string, normalizedText: string): boolean {
     const normalizedKey = ServiceRecognitionService.normalize(key);
 

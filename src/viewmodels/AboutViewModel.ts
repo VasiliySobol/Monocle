@@ -6,8 +6,7 @@ import type { UiLanguage } from '../models/UiLanguage';
 import { UiTextService, type UiTexts } from '../services/UiTextService';
 import { ObservableObject } from './ObservableObject';
 
-// The About window is a page of its own, so it gets the UI language and the app version from the main process
-// when it opens.
+// The About window is a page of its own, so the main process gives it the UI language and app version.
 export class AboutViewModel extends ObservableObject {
   readonly openLinkCommand: Command;
   readonly closeCommand: Command;

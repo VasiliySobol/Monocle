@@ -18,8 +18,7 @@ interface Binding {
 //                              and disables the element while the command cannot execute
 //   data-items="property"      shows each item of the property with the <template> whose id is in data-template;
 //                              inside the template data-item-text and data-item-title show an item field,
-//                              data-item-bind edits one in a text box, and data-item-command runs a command
-//                              with the item as its parameter
+//                              data-item-bind edits it in a text box, data-item-command runs a command with the item
 export class Binder {
   // Fills the page from the view model and keeps it updated on every property change.
   static bind(root: Document | HTMLElement, viewModel: BindableViewModel): void {
@@ -173,21 +172,20 @@ export class Binder {
     return fragment;
   }
 
-  // Shows an item field in a text box and writes what is typed back into the item. The list is not shown again,
-  // which would take the focus away at each key; an item whose changes matter reports them from its setter.
+  // Two-way for an item field; typing does not redraw the list, which would take the focus at each key.
+  // An item whose changes matter reports them from its setter.
   private static bindItemTextBox(element: HTMLElement, item: unknown): void {
-    const field = element.dataset.itemBind ?? '';
-
     if (!(element instanceof HTMLInputElement) || typeof item !== 'object' || item === null) {
       return;
     }
 
+    const field = element.dataset.itemBind ?? '';
     element.value = Binder.getItemField(item, field);
     element.addEventListener('input', () => Reflect.set(item, field, element.value));
   }
 
-  // Runs the command with the item on click. Whether the button is enabled is decided when the item is shown;
-  // the list is shown again whenever it changes, and with it what can be done to each item.
+  // Runs the command with the item on click. The button's state is set when the item is shown,
+  // as the list is redrawn whenever it changes.
   private static bindItemCommand(element: HTMLElement, item: unknown, viewModel: BindableViewModel): void {
     const commandName = element.dataset.itemCommand ?? '';
 

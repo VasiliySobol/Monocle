@@ -4,8 +4,7 @@ import { ServiceRecognitionService } from '../../src/services/ServiceRecognition
 describe('ServiceRecognitionService', () => {
   const defaultRules = ServiceRecognitionService.DefaultRules;
 
-  // Rules for local providers, of the kind a user adds to the file. The matching itself is tested on them,
-  // so the tests do not depend on what the default list holds.
+  // Local-provider rules of the kind users add; matching is tested on them, apart from the default list.
   const waterServiceRule = { name: 'Абонентське обслуговування Дніпроводоканал', keys: ['КП ДНІПРОВОДОКАНАЛ(ОБСЛУГОВУВАННЯ)'] };
   const waterRule = { name: 'Вода та каналізація', keys: ['За воду та каналізацію'] };
   const wasteRule = { name: 'Вивіз сміття', keys: ['За вивіз сміття', 'КП ЖИЛСЕРВІС-5 ДМР (СМІТТЯ)'] };

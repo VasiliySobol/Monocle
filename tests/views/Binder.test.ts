@@ -203,7 +203,7 @@ describe('Binder', () => {
     // Assert
     expect(shownValue).toBe('Газ');
     expect(viewModel.items[0].title).toBe('Вода');
-    // The list is not shown again, so the text box keeps the focus
+    // The list is not redrawn, so the text box keeps the focus
     expect(document.activeElement).toBe(input);
   });
 

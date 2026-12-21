@@ -456,7 +456,7 @@ describe('ServicesViewModel', () => {
     // Assert
     expect(api.isWindowClosed).toBe(true);
     expect(api.serviceRules).toBe(savedRules);
-    // The window then closes through the title bar's close button too, without asking again
+    // The title bar's close button then closes it too, without asking again
     expect(viewModel.canClose).toBe(true);
   });
 

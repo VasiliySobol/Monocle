@@ -6,8 +6,8 @@ const preloadPath = join(import.meta.dirname, '../preload/preload.cjs');
 const iconPath = join(app.getAppPath(), 'resources', 'monocle.ico');
 
 const aboutWidth = 550;
-// Wide enough for a long local name such as "Абонентське обслуговування Дніпроводоканал" next to its keys,
-// tall enough for ten rows without scrolling: nine services and the blank row for a new one.
+// Fits a long local name like "Абонентське обслуговування Дніпроводоканал" with its keys,
+// and ten rows without scrolling: nine services and the blank one.
 const servicesWidth = 830;
 const servicesHeight = 672;
 
@@ -70,7 +70,7 @@ export function createMonocleWindow(): BrowserWindow {
   return window;
 }
 
-// Creates a hidden modal dialog over the owner with the given content size; its creator shows it.
+// A hidden modal dialog over the owner with the given content size; the caller shows it.
 function createDialogWindow(owner: BrowserWindow, width: number, height: number): BrowserWindow {
   const window = new BrowserWindow({
     parent: owner,
@@ -89,7 +89,7 @@ function createDialogWindow(owner: BrowserWindow, width: number, height: number)
 
   prepareWindow(window);
   // On Windows every window gets the application menu, but a dialog has none.
-  // The content was sized with the menu bar, so without it the size is set again.
+  // Removing the menu changes the content size, so it is set again.
   window.removeMenu();
   window.setContentSize(width, height);
 
@@ -106,13 +106,13 @@ export function createAboutWindow(owner: BrowserWindow, language: UiLanguage): B
     centerOver(window, owner);
     window.show();
   });
-  // The version comes from package.json, so it is written in one place only.
+  // From package.json, the only place the version is written.
   loadView(window, 'AboutWindow', { language, version: app.getVersion() });
 
   return window;
 }
 
-// The list of services scrolls inside the window, so its size does not depend on how many there are.
+// Fixed size: the list of services scrolls inside.
 export function createServicesWindow(owner: BrowserWindow, language: UiLanguage): BrowserWindow {
   const window = createDialogWindow(owner, servicesWidth, servicesHeight);
 

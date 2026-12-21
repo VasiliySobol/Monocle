@@ -73,7 +73,7 @@ describe('ServiceRuleFileService', () => {
 
   it('read_FileWithByteOrderMark_ReadsIt', async () => {
     // Arrange
-    writeFileSync(path, '﻿[{"name": "Газ", "keys": ["Нафтогаз"]}]', 'utf8');
+    writeFileSync(path, '\uFEFF[{"name": "Газ", "keys": ["Нафтогаз"]}]', 'utf8');
 
     // Act
     const rules = await ServiceRuleFileService.read(path);

@@ -43,9 +43,9 @@ function directoryExists(path: string): boolean {
   }
 }
 
-// onServiceRulesSaved lets the main window recognize its receipts again with the new rules.
+// onServiceRulesSaved lets the main window recognize its receipts again.
 export function registerIpcHandlers(onServiceRulesSaved: () => void): void {
-  // The file is read anew each time, as the user may edit it by hand while the app runs.
+  // Read anew each time: the user may edit the file by hand while the app runs.
   const serviceRulesPath = join(app.getPath('userData'), 'services.json');
   const readServiceRules = () => ServiceRuleFileService.read(serviceRulesPath);
 
@@ -100,8 +100,8 @@ export function registerIpcHandlers(onServiceRulesSaved: () => void): void {
   handle(
     IpcChannel.Confirm,
     async (event, title: string, message: string, confirmButton: string, cancelButton: string) => {
-      // Enter and Escape both pick the cancel button, so nothing is lost by a key pressed out of habit.
-      // noLink keeps the custom buttons as buttons: Windows would otherwise show them as command links.
+      // Enter and Escape pick the cancel button, so a habitual key press loses nothing.
+      // noLink: Windows would otherwise show custom buttons as command links.
       const { response } = await dialog.showMessageBox(getSenderWindow(event), {
         type: 'warning',
         title,
