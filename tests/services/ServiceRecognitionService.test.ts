@@ -4,13 +4,21 @@ import { ServiceRecognitionService } from '../../src/services/ServiceRecognition
 describe('ServiceRecognitionService', () => {
   const defaultRules = ServiceRecognitionService.DefaultRules;
 
+  // Rules for local providers, of the kind a user adds to the file. The matching itself is tested on them,
+  // so the tests do not depend on what the default list holds.
+  const waterServiceRule = { name: 'Абонентське обслуговування Дніпроводоканал', keys: ['КП ДНІПРОВОДОКАНАЛ(ОБСЛУГОВУВАННЯ)'] };
+  const waterRule = { name: 'Вода та каналізація', keys: ['За воду та каналізацію'] };
+  const wasteRule = { name: 'Вивіз сміття', keys: ['За вивіз сміття', 'КП ЖИЛСЕРВІС-5 ДМР (СМІТТЯ)'] };
+  const localRules = [waterServiceRule, waterRule, wasteRule];
+
   it.each([
     { text: 'Призначення: За електроенергію', expected: 'Електроенергія' },
     { text: 'Отримувач: Нафтогаз України', expected: 'Газ' },
     { text: 'Газорозпод.мер. Дніпро', expected: 'Газ (доставка)' },
-    { text: 'ОСББ 33 квартал, кв. 12', expected: 'Квартплата' },
+    { text: 'Квартплата за грудень', expected: 'Квартплата' },
+    { text: 'За воду та каналізацію', expected: 'Вода та каналізація' },
     { text: 'За опалення та гарячу воду', expected: 'Опалення та гаряча вода' }
-  ])('recognize_KnownKey_ReturnsServiceName ("$text")', ({ text, expected }) => {
+  ])('recognize_DefaultKey_ReturnsServiceName ("$text")', ({ text, expected }) => {
     // Act
     const serviceName = ServiceRecognitionService.recognize(text, defaultRules);
 
@@ -30,27 +38,30 @@ describe('ServiceRecognitionService', () => {
   });
 
   it.each([
+    // A PDF wraps a long recipient name onto the next line
     { text: 'Назва КП ДНІПРОВОДОКАНАЛ\n(ОБСЛУГОВУВАННЯ)', expected: 'Абонентське обслуговування Дніпроводоканал' },
-    { text: 'Назва КП ТЕПЛОЕНЕРГО ДМР\n(ОБСЛУГОВУВАННЯ)', expected: 'Абонентське обслуговування Теплоенерго' },
     { text: 'КП ЖИЛСЕРВІС-5 ДМР(СМІТТЯ)', expected: 'Вивіз сміття' },
-    { text: 'За   електроенергію', expected: 'Електроенергія' }
+    { text: 'За   воду та каналізацію', expected: 'Вода та каналізація' }
   ])('recognize_KeyWithDifferentWhitespace_ReturnsServiceName ("$text")', ({ text, expected }) => {
     // Act
-    const serviceName = ServiceRecognitionService.recognize(text, defaultRules);
+    const serviceName = ServiceRecognitionService.recognize(text, localRules);
 
     // Assert
     expect(serviceName).toBe(expected);
   });
 
-  it('recognize_SeveralKeys_FirstKeyInListWins', () => {
+  it.each([
+    { rules: [waterServiceRule, waterRule], expected: 'Абонентське обслуговування Дніпроводоканал' },
+    { rules: [waterRule, waterServiceRule], expected: 'Вода та каналізація' }
+  ])('recognize_SeveralKeys_FirstRuleInListWins ($expected)', ({ rules, expected }) => {
     // Arrange
     const text = 'КП ДНІПРОВОДОКАНАЛ(ОБСЛУГОВУВАННЯ) За воду та каналізацію';
 
     // Act
-    const serviceName = ServiceRecognitionService.recognize(text, defaultRules);
+    const serviceName = ServiceRecognitionService.recognize(text, rules);
 
     // Assert
-    expect(serviceName).toBe('Абонентське обслуговування Дніпроводоканал');
+    expect(serviceName).toBe(expected);
   });
 
   it.each(['', 'Оплата за інтернет'])('recognize_UnknownText_ReturnsNull ("%s")', text => {

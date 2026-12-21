@@ -10,7 +10,8 @@ import { TempDirectory } from '../testUtilities/TempDirectory';
 import { TestFiles } from '../testUtilities/TestFiles';
 
 const electricityText = 'За електроенергію. Період: 01 квітня 2026 - 30 квітня 2026';
-const waterServiceText = 'КП ДНІПРОВОДОКАНАЛ(ОБСЛУГОВУВАННЯ)';
+// No period in it, so it takes the one of the other receipts.
+const waterText = 'За воду та каналізацію';
 
 const readDefaultRules = () => Promise.resolve(ServiceRecognitionService.DefaultRules);
 
@@ -73,7 +74,7 @@ describe('RenameService', () => {
     const path = await TestFiles.writeZip(
       temp.combine('receipts.zip'),
       ['electricity.pdf', await TestFiles.createPdf(electricityText)],
-      ['water.pdf', await TestFiles.createPdf(waterServiceText)],
+      ['water.pdf', await TestFiles.createPdf(waterText)],
       ['broken.pdf', TestFiles.text('not a pdf')]
     );
 
@@ -81,7 +82,7 @@ describe('RenameService', () => {
     const entries = await RenameService.getRenameEntries(path, readDefaultRules);
 
     // Assert
-    expect(entries[1].newName).toBe('Абонентське обслуговування Дніпроводоканал.pdf');
+    expect(entries[1].newName).toBe('Вода та каналізація.pdf');
     expect(entries[1].period).toEqual({ year: 2026, month: 4 });
     expect(entries[2].newName).toBe('');
   });

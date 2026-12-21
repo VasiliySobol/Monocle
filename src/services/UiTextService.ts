@@ -48,7 +48,7 @@ const ukrainian = {
 
   ServicesTitle: 'Послуги',
   ServicesHint:
-    'Квитанція отримує назву першої послуги в списку, ключове слово якої трапляється в її тексті\nПри пошуку ключових слів регістр літер і пробіли не мають значення: "ОСББ 33 квартал" знайдеться і в "осбб 33квартал"\nКлючові слова розділяються крапкою з комою',
+    'Квитанція отримує назву першої послуги в списку, ключове слово якої трапляється в її тексті\nПри пошуку ключових слів регістр літер і пробіли не мають значення: "Нафтогаз України" знайдеться і в "НАФТОГАЗУКРАЇНИ"\nКлючові слова розділяються крапкою з комою\nСтандартний список не містить місцевих постачальників (водоканал, ОСББ тощо), їх потрібно додати самостійно',
   ServiceNameLabel: 'НАЗВА ПОСЛУГИ',
   ServiceKeysLabel: 'КЛЮЧОВІ СЛОВА',
   AddService: '+ Додати послугу',
@@ -124,7 +124,7 @@ const english: UiTexts = {
 
   ServicesTitle: 'Services',
   ServicesHint:
-    'A receipt is named after the first service in the list whose keyword occurs in its text\nWhen searching for keywords, letter case and spaces do not matter: "ОСББ 33 квартал" also matches "осбб 33квартал"\nSeparate keywords with semicolons',
+    'A receipt is named after the first service in the list whose keyword occurs in its text\nWhen searching for keywords, letter case and spaces do not matter: "Нафтогаз України" also matches "НАФТОГАЗУКРАЇНИ"\nSeparate keywords with semicolons\nThe default list has no local providers (water utility, homeowners\' association, etc.), add them yourself',
   ServiceNameLabel: 'SERVICE NAME',
   ServiceKeysLabel: 'KEYWORDS',
   AddService: '+ Add service',

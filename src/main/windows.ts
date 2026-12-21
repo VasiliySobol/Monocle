@@ -6,9 +6,10 @@ const preloadPath = join(import.meta.dirname, '../preload/preload.cjs');
 const iconPath = join(app.getAppPath(), 'resources', 'monocle.ico');
 
 const aboutWidth = 550;
-// Wide enough for the longest default name and keys, tall enough for the default list without scrolling.
+// Wide enough for a long local name such as "Абонентське обслуговування Дніпроводоканал" next to its keys,
+// tall enough for nine services without scrolling.
 const servicesWidth = 830;
-const servicesHeight = 656;
+const servicesHeight = 672;
 
 // Loads a page of the views: from the Vite dev server while developing, from the built files otherwise.
 function loadView(window: BrowserWindow, page: string, query: Record<string, string> = {}): void {

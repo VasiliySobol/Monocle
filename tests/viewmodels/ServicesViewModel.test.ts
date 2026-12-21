@@ -244,9 +244,12 @@ describe('ServicesViewModel', () => {
     // Arrange
     await loadDefaultList();
 
+    const index = ServiceRecognitionService.DefaultRules.findIndex(rule => rule.keys.length > 1);
+    const keys = ServiceRecognitionService.DefaultRules[index].keys;
+
     // Act
     viewModel.addRuleCommand.execute();
-    viewModel.rules[2].keys = 'За вивіз сміття ;КП ЖИЛСЕРВІС-5 ДМР (СМІТТЯ);';
+    viewModel.rules[index].keys = ` ${keys.join(' ;')};`;
 
     // Assert
     expect(viewModel.canRestoreDefaults).toBe(false);
@@ -259,9 +262,9 @@ describe('ServicesViewModel', () => {
     viewModel.addPropertyChangedListener(propertyName => changes.push(propertyName));
 
     // Act
-    viewModel.rules[0].name = 'Водоканал';
+    viewModel.rules[0].name = 'Інтернет';
     const canRestoreAfterChange = viewModel.canRestoreDefaults;
-    viewModel.rules[0].name = 'Абонентське обслуговування Дніпроводоканал';
+    viewModel.rules[0].name = ServiceRecognitionService.DefaultRules[0].name;
 
     // Assert
     expect(canRestoreAfterChange).toBe(true);

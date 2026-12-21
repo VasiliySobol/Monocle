@@ -1,17 +1,16 @@
 import type { ServiceRule } from '../models/ServiceRule';
 
 export class ServiceRecognitionService {
-  // The rules in effect until the user saves their own (see ServiceRuleFileService).
+  // The rules in effect until the user saves their own (see ServiceRuleFileService). They hold only keys
+  // found across Ukraine; the names of local providers, such as a city's water utility, go in the user's file.
   // A receipt may contain several keys, so the order matters: the first matching rule wins.
   static readonly DefaultRules: readonly ServiceRule[] = [
-    { name: 'Абонентське обслуговування Дніпроводоканал', keys: ['КП ДНІПРОВОДОКАНАЛ(ОБСЛУГОВУВАННЯ)'] },
-    { name: 'Абонентське обслуговування Теплоенерго', keys: ['КП ТЕПЛОЕНЕРГО ДМР(ОБСЛУГОВУВАННЯ)'] },
-    { name: 'Вивіз сміття', keys: ['За вивіз сміття', 'КП ЖИЛСЕРВІС-5 ДМР (СМІТТЯ)'] },
+    { name: 'Вивіз сміття', keys: ['За вивіз сміття'] },
     { name: 'Вода та каналізація', keys: ['За воду та каналізацію'] },
     { name: 'Газ (доставка)', keys: ['Доставка газу', 'Газорозпод.мер.'] },
     { name: 'Газ', keys: ['Плата за спожитий газ', 'Нафтогаз України'] },
-    { name: 'Електроенергія', keys: ['За електроенергію', 'Дніпровський міський енергоофіс'] },
-    { name: 'Квартплата', keys: ['Квартплата', 'ОСББ 33 квартал'] },
+    { name: 'Електроенергія', keys: ['За електроенергію'] },
+    { name: 'Квартплата', keys: ['Квартплата'] },
     { name: 'Опалення та гаряча вода', keys: ['За опалення та гарячу воду'] }
   ];
 
